@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control Center</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1 id="org-title">Control Center</h1>
+      <p id="org-subtitle" class="muted">مرکز کنترل پروژه‌ها، Google Play، Firebase و AdMob</p>
+    </div>
+    <div class="auth-box">
+      <input type="password" id="pat-input" placeholder="GitHub PAT (ghp_...)" />
+      <button id="save-pat-btn" class="btn primary">اتصال</button>
+      <button id="logout-btn" class="btn ghost hidden">خروج</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="auth-notice" class="card notice">
+      برای خواندن اطلاعات از ریپوی خصوصی <code>ops-control-center</code> و اجرای دستورات، توکن گیتهاب (PAT) خود را در بالا وارد کنید. توکن فقط در مرورگر خودتان ذخیره می‌شود.
+    </section>
+
+    <section class="grid stats" id="summary-cards">
+      <div class="card stat"><span class="label">تعداد بازی‌ها</span><strong id="stat-apps">—</strong></div>
+      <div class="card stat"><span class="label">باگ‌های باز تسترها</span><strong id="stat-bugs">—</strong></div>
+      <div class="card stat"><span class="label">Google Play / Firebase / AdMob</span><strong id="stat-integrations">—</strong></div>
+      <div class="card stat"><span class="label">آخرین همگام‌سازی</span><strong id="stat-updated">—</strong></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>عملیات سریع (GitHub Actions)</h2>
+        <button id="btn-sync" class="btn primary">همگام‌سازی آمار الآن</button>
+      </div>
+      <div class="actions-row">
+        <select id="action-app"></select>
+        <button id="btn-play-vitals" class="btn">بررسی Play Vitals &amp; Installs</button>
+        <button id="btn-fb-rc" class="btn">دریافت Firebase Remote Config</button>
+        <button id="btn-admob" class="btn">گزارش ۷ روزه AdMob</button>
+      </div>
+      <p id="action-feedback" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>بازی‌ها و سرویس‌های متصل</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>بازی</th>
+              <th>پکیج اندروید</th>
+              <th>وضعیت Play</th>
+              <th>Firebase Project</th>
+              <th>AdMob App ID</th>
+              <th>آپدیت گیتهاب</th>
+            </tr>
+          </thead>
+          <tbody id="apps-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>گزارش خطای تسترها (با اسکرین‌شات)</h2>
+        <a id="new-bug-link" target="_blank" rel="noopener" class="btn primary">+ ثبت خطای جدید با تصویر</a>
+      </div>
+      <div id="bugs-list" class="bugs-grid"></div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
