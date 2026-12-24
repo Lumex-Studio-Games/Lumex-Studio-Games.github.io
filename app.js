@@ -13,10 +13,32 @@
   const authNotice = document.getElementById("auth-notice");
   const feedback = document.getElementById("action-feedback");
 
-  function getToken() { return localStorage.getItem(C.STORAGE_KEY) || ""; }
+  const useWorker = Boolean(C.WORKER_URL && C.WORKER_URL.startsWith("https://"));
+  const secretStorageKey = useWorker ? "lumex_ops_password" : C.STORAGE_KEY;
+
+  if (useWorker) {
+    patInput.placeholder = "پسورد ورود به پنل";
+    saveBtn.textContent = "ورود";
+    authNotice.innerHTML = "برای مشاهدهٔ اطلاعات و اجرای دستورات، <strong>پسورد ورود</strong> را در بالا وارد کنید.";
+  }
+
+  function getSecret() { return localStorage.getItem(secretStorageKey) || ""; }
+
+  async function workerApi(path, opts = {}) {
+    const res = await fetch(`${C.WORKER_URL.replace(/\/$/, "")}${path}`, {
+      ...opts,
+      headers: {
+        "X-Dashboard-Password": getSecret(),
+        ...(opts.headers || {}),
+      },
+    });
+    if (res.status === 401) throw new Error("پسورد اشتباه است.");
+    if (!res.ok) throw new Error(`Worker API ${res.status}`);
+    return res.json();
+  }
 
   async function ghApi(path, opts = {}) {
-    const token = getToken();
+    const token = getSecret();
     const res = await fetch(`https://api.github.com${path}`, {
       ...opts,
       headers: {
@@ -77,7 +99,7 @@
   }
 
   async function loadDashboard() {
-    if (!getToken()) {
+    if (!getSecret()) {
       authNotice.classList.remove("hidden");
       logoutBtn.classList.add("hidden");
       renderApps(C.FALLBACK_APPS || []);
@@ -86,8 +108,10 @@
     authNotice.classList.add("hidden");
     logoutBtn.classList.remove("hidden");
     try {
-      const file = await ghApi(`/repos/${C.ORG}/${C.OPS_REPO}/contents/data/status.json`);
-      const decoded = JSON.parse(decodeURIComponent(escape(atob(file.content.replace(/\n/g, "")))));
+      const decoded = useWorker
+        ? await workerApi("/api/status")
+        : await ghApi(`/repos/${C.ORG}/${C.OPS_REPO}/contents/data/status.json`)
+            .then((file) => JSON.parse(decodeURIComponent(escape(atob(file.content.replace(/\n/g, ""))))));
       document.getElementById("stat-apps").textContent = decoded.apps.length;
       document.getElementById("stat-bugs").textContent = decoded.open_bug_reports.length;
       const ig = decoded.integrations;
@@ -97,20 +121,30 @@
       renderApps(decoded.apps);
       renderBugs(decoded.open_bug_reports);
     } catch (e) {
-      feedback.textContent = "خطا در خواندن status.json از ریپوی خصوصی (ابتدا همگام‌سازی را اجرا کنید یا دسترسی PAT را بررسی کنید).";
+      feedback.textContent = useWorker
+        ? `خطا: ${e.message}`
+        : "خطا در خواندن status.json از ریپوی خصوصی (ابتدا همگام‌سازی را اجرا کنید یا دسترسی PAT را بررسی کنید).";
       renderApps(C.FALLBACK_APPS || []);
     }
   }
 
   async function dispatchWorkflow(workflowFile, inputs = {}) {
-    if (!getToken()) { alert("ابتدا GitHub PAT را وارد کنید."); return; }
+    if (!getSecret()) { alert(useWorker ? "ابتدا پسورد ورود را وارد کنید." : "ابتدا GitHub PAT را وارد کنید."); return; }
     feedback.textContent = `در حال اجرای ${workflowFile}...`;
     try {
-      await ghApi(`/repos/${C.ORG}/${C.OPS_REPO}/actions/workflows/${workflowFile}/dispatches`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ref: "main", inputs }),
-      });
+      if (useWorker) {
+        await workerApi("/api/dispatch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ workflow: workflowFile, inputs }),
+        });
+      } else {
+        await ghApi(`/repos/${C.ORG}/${C.OPS_REPO}/actions/workflows/${workflowFile}/dispatches`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ref: "main", inputs }),
+        });
+      }
       feedback.textContent = `دستور ${workflowFile} با موفقیت به GitHub Actions ارسال شد.`;
     } catch (e) {
       feedback.textContent = `خطا در اجرای ${workflowFile}: ${e.message}`;
@@ -120,12 +154,12 @@
   saveBtn.onclick = () => {
     const v = patInput.value.trim();
     if (!v) return;
-    localStorage.setItem(C.STORAGE_KEY, v);
+    localStorage.setItem(secretStorageKey, v);
     patInput.value = "";
     loadDashboard();
   };
   logoutBtn.onclick = () => {
-    localStorage.removeItem(C.STORAGE_KEY);
+    localStorage.removeItem(secretStorageKey);
     loadDashboard();
   };
   document.getElementById("btn-sync").onclick = () => dispatchWorkflow("sync-dashboard-data.yml");

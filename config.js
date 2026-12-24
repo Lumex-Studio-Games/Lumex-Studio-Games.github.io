@@ -2,6 +2,7 @@ window.OPS_CONFIG = {
   ORG: "Lumex-Studio-Games",
   OPS_REPO: "ops-control-center",
   STORAGE_KEY: "lumex_ops_pat",
+  WORKER_URL: "", // Set your deployed Cloudflare Worker URL to switch to Password-only login (no GitHub PAT needed)
   TITLE: "Lumex Studio Games — Control Center",
   SUBTITLE: "مدیریت بازی‌های استودیو لومکس (Google Play • Firebase • AdMob)",
   ACCENT: "#8b5cf6",
