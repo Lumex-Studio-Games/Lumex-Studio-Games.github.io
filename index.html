@@ -14,7 +14,7 @@
       <p id="org-subtitle" class="muted">مرکز کنترل پروژه‌ها، Google Play، Firebase و AdMob</p>
     </div>
     <div class="auth-box">
-      <a href="more-games.html" class="btn">بازی‌های بیشتر / تبلیغات</a>
+      <a href="https://github.com/Lumex-Studio-Games/ops-control-center/actions/workflows/publish-more-games.yml" target="_blank" rel="noopener" class="btn">مدیریت تبلیغات (خصوصی)</a>
       <input type="password" id="pat-input" placeholder="GitHub PAT (ghp_...)" />
       <button id="save-pat-btn" class="btn primary">اتصال</button>
       <button id="logout-btn" class="btn ghost hidden">خروج</button>
@@ -35,10 +35,13 @@
 
     <section class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
       <div>
-        <h2 style="margin:0 0 4px;">بازی‌های بیشتر و پیام تبلیغاتی داخلی</h2>
-        <p class="muted" style="margin:0;">ویرایش لیست بازی‌ها، لینک، عکس آیکن، بنر، پیام داخلی و تعداد دفعات نمایش (<code>more_games.json</code>).</p>
+        <h2 style="margin:0 0 4px;">بازی‌های بیشتر و پیام تبلیغاتی داخلی (خصوصی)</h2>
+        <p class="muted" style="margin:0;">ویرایش امن با لاگین گیتهاب و <code>GitHub Secrets</code> در ریپوی خصوصی <code>ops-control-center</code> — بدون نیاز به وارد کردن PAT.</p>
       </div>
-      <a href="more-games.html" class="btn primary">باز کردن صفحه ویرایش تبلیغات ←</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="https://github.com/Lumex-Studio-Games/ops-control-center/actions/workflows/publish-more-games.yml" target="_blank" rel="noopener" class="btn primary">فرم پیام تبلیغاتی (Actions) ←</a>
+        <a href="https://github.com/Lumex-Studio-Games/ops-control-center/edit/main/data/more_games.json" target="_blank" rel="noopener" class="btn">ویرایش لیست بازی‌ها (JSON)</a>
+      </div>
     </section>
 
     <section class="card">
