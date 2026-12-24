@@ -1,0 +1,57 @@
+{
+  "enabled": true,
+  "dialog": {
+    "enabled": true,
+    "every_n_sessions": 3
+  },
+  "promo_message": {
+    "enabled": true,
+    "id": "promo_2026_12_screwdom",
+    "title": "Try Screw Toybox 3D!",
+    "body": "Unscrew colorful 3D toys bolt by bolt in our newest relaxing puzzle game.",
+    "image_url": "",
+    "cta_text": "Play Now",
+    "package": "com.zenithpuzzle.screw.toybox.nuts.bolts",
+    "url": "https://play.google.com/store/apps/details?id=com.zenithpuzzle.screw.toybox.nuts.bolts",
+    "every_n_sessions": 2,
+    "max_shows": 3
+  },
+  "games": [
+    {
+      "package": "com.voidcraft.hole.puzzle",
+      "title": "VoidCraft 3D: Hole Puzzle",
+      "tagline": "Swallow the world, one level at a time",
+      "icon_url": "",
+      "color": "#4F46E5",
+      "badge": "",
+      "enabled": true
+    },
+    {
+      "package": "com.blackhole.swallow.puzzle",
+      "title": "Cosmic Hole: Swallow 3D",
+      "tagline": "Grow your black hole and clear the arena",
+      "icon_url": "",
+      "color": "#7C3AED",
+      "badge": "",
+      "enabled": true
+    },
+    {
+      "package": "com.zenithpuzzle.glimmer.mosaic",
+      "title": "Gem Sort: Jewel Color Puzzle",
+      "tagline": "Sort the gems and finish the picture",
+      "icon_url": "",
+      "color": "#DB2777",
+      "badge": "",
+      "enabled": true
+    },
+    {
+      "package": "com.zenithpuzzle.screw.toybox.nuts.bolts",
+      "title": "Screw Toybox 3D: Nut & Bolt",
+      "tagline": "Unscrew 3D toys, bolt by bolt",
+      "icon_url": "",
+      "color": "#EA580C",
+      "badge": "NEW",
+      "enabled": true
+    }
+  ]
+}
