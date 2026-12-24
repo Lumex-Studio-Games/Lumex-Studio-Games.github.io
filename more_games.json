@@ -2,7 +2,15 @@
   "enabled": true,
   "dialog": {
     "enabled": true,
-    "every_n_sessions": 3
+    "every_n_sessions": 3,
+    "title": "Try our other games",
+    "subtitle": "Hand-picked by Lumex Studio",
+    "cta_text": "See all games →",
+    "max_games": 3
+  },
+  "list": {
+    "title": "More Games",
+    "subtitle": "Hand-crafted puzzle & arcade games"
   },
   "promo_message": {
     "enabled": true,
@@ -18,13 +26,26 @@
   },
   "games": [
     {
+      "package": "com.zenithpuzzle.screw.toybox.nuts.bolts",
+      "title": "Screw Toybox 3D: Nut & Bolt",
+      "tagline": "Unscrew 3D toys, bolt by bolt",
+      "icon_url": "https://lumex-studio-games.github.io/assets/icons/screwdom.png",
+      "color": "#EA580C",
+      "badge": "NEW",
+      "enabled": true,
+      "show_in_dialog": true,
+      "show_in_list": true
+    },
+    {
       "package": "com.voidcraft.hole.puzzle",
       "title": "VoidCraft 3D: Hole Puzzle",
       "tagline": "Swallow the world, one level at a time",
       "icon_url": "https://lumex-studio-games.github.io/assets/icons/fancy-hole.png",
       "color": "#4F46E5",
       "badge": "",
-      "enabled": true
+      "enabled": true,
+      "show_in_dialog": true,
+      "show_in_list": true
     },
     {
       "package": "com.blackhole.swallow.puzzle",
@@ -33,7 +54,9 @@
       "icon_url": "https://lumex-studio-games.github.io/assets/icons/holeemall.png",
       "color": "#7C3AED",
       "badge": "",
-      "enabled": true
+      "enabled": true,
+      "show_in_dialog": true,
+      "show_in_list": true
     },
     {
       "package": "com.zenithpuzzle.glimmer.mosaic",
@@ -42,16 +65,9 @@
       "icon_url": "https://lumex-studio-games.github.io/assets/icons/jewel-color-sort.png",
       "color": "#DB2777",
       "badge": "",
-      "enabled": true
-    },
-    {
-      "package": "com.zenithpuzzle.screw.toybox.nuts.bolts",
-      "title": "Screw Toybox 3D: Nut & Bolt",
-      "tagline": "Unscrew 3D toys, bolt by bolt",
-      "icon_url": "https://lumex-studio-games.github.io/assets/icons/screwdom.png",
-      "color": "#EA580C",
-      "badge": "NEW",
-      "enabled": true
+      "enabled": true,
+      "show_in_dialog": true,
+      "show_in_list": true
     }
   ]
 }
