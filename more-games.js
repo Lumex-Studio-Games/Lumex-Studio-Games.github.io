@@ -218,11 +218,14 @@
     if (p.enabled && (p.title || p.body)) {
       promoEl.style.display = "block";
       promoEl.innerHTML = `
-        ${p.image_url && p.image_url.startsWith("https://") ? `<img class="phone-banner" src="${escapeHtml(p.image_url)}" alt="" />` : ""}
+        <div style="position:relative;">
+          ${p.image_url && p.image_url.startsWith("https://") ? `<img class="phone-banner" src="${escapeHtml(p.image_url)}" alt="" />` : `<div style="height:30px;"></div>`}
+          <span style="position:absolute;top:8px;left:8px;background:#ffd45c;color:#1f1200;font-size:9px;font-weight:900;padding:3px 8px;border-radius:99px;">★ FEATURED</span>
+        </div>
         <div style="font-size:17px;font-weight:900;margin-bottom:4px;">${escapeHtml(p.title)}</div>
-        <div style="font-size:12px;color:#b9b2d6;margin-bottom:6px;">${escapeHtml(p.body)}</div>
-        <div class="cta-pill">${escapeHtml(p.cta_text)}</div>
-        <div style="font-size:10px;color:#b9b2d6;margin-top:6px;">هر ${p.every_n_sessions} اجرا | حداکثر ${p.max_shows === 0 ? "نامحدود" : p.max_shows + " بار"}</div>
+        <div style="font-size:12px;color:#c0b8df;margin-bottom:6px;">${escapeHtml(p.body)}</div>
+        <div class="cta-pill">${escapeHtml(p.cta_text)} →</div>
+        <div style="font-size:10px;color:#c0b8df;margin-top:6px;">هر ${p.every_n_sessions} اجرا | حداکثر ${p.max_shows === 0 ? "نامحدود" : p.max_shows + " بار"}</div>
       `;
     } else {
       promoEl.style.display = "none";
@@ -230,13 +233,15 @@
 
     $("preview-games").innerHTML = state.games.filter((g) => g.enabled !== false).map((g) => `
       <div class="mini-row">
-        <div class="game-icon-preview" style="width:40px;height:40px;background:${escapeHtml(g.color || "#6C4CE0")}">
+        <div class="game-icon-preview" style="width:42px;height:42px;background:${escapeHtml(g.color || "#6C4CE0")}">
           ${g.icon_url && g.icon_url.startsWith("https://") ? `<img src="${escapeHtml(g.icon_url)}" alt="" />` : escapeHtml((g.title || "?").slice(0, 1).toUpperCase())}
         </div>
         <div style="min-width:0;">
-          <div style="font-weight:700;font-size:13px;">${escapeHtml(g.title)}</div>
-          <div style="font-size:10px;color:#b9b2d6;">${escapeHtml(g.tagline || "")}</div>
-          ${g.badge ? `<div style="font-size:9px;color:#ffd45c;font-weight:900;">${escapeHtml(g.badge)}</div>` : ""}
+          <div style="font-weight:700;font-size:12.5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <span>${escapeHtml(g.title)}</span>
+            ${g.badge ? `<span style="font-size:9px;background:#ffd45c;color:#1f1200;font-weight:900;padding:1px 6px;border-radius:99px;">${escapeHtml(g.badge)}</span>` : ""}
+          </div>
+          <div style="font-size:10px;color:#c0b8df;">${escapeHtml(g.tagline || "")}</div>
         </div>
         <div class="mini-get">GET</div>
       </div>
