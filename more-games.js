@@ -1,6 +1,6 @@
 (() => {
   const CFG = window.OPS_CONFIG || { WORKER_URL: "" };
-  const PASS_KEY = "lumex_ops_password";
+  const PASS_KEY = CFG.STORAGE_KEY || "lumex_ops_password";
   const WORKER = (CFG.WORKER_URL || "").replace(/\/$/, "");
 
   let state = {
@@ -22,6 +22,15 @@
   };
 
   const $ = (id) => document.getElementById(id);
+  let toastTimer = null;
+
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add("hidden"), 4000);
+  }
 
   function setStatus(msg, cls = "") {
     const el = $("status-msg");
@@ -30,6 +39,23 @@
   }
 
   function getPass() { return localStorage.getItem(PASS_KEY) || ""; }
+
+  function showGate(errMsg = "") {
+    $("app-shell").classList.add("hidden");
+    $("auth-gate").classList.remove("hidden");
+    $("gate-error").textContent = errMsg;
+    if (errMsg) {
+      $("login-form").classList.remove("shake");
+      void $("login-form").offsetWidth;
+      $("login-form").classList.add("shake");
+    }
+  }
+
+  function showApp() {
+    $("auth-gate").classList.add("hidden");
+    $("app-shell").classList.remove("hidden");
+    $("gate-error").textContent = "";
+  }
 
   function parsePackageOrUrl(raw) {
     const val = (raw || "").trim();
@@ -44,15 +70,16 @@
     return { pkg: val, url: "" };
   }
 
-  async function workerFetch(path, opts = {}) {
+  async function workerFetch(path, opts = {}, overridePass = null) {
+    const pass = overridePass !== null ? overridePass : getPass();
     const res = await fetch(`${WORKER}${path}`, {
       ...opts,
       headers: {
-        "X-Dashboard-Password": getPass(),
+        "X-Dashboard-Password": pass,
         ...(opts.headers || {}),
       },
     });
-    if (res.status === 401) throw new Error("پسورد اشتباه است.");
+    if (res.status === 401) throw new Error("رمز عبور اشتباه است.");
     if (!res.ok) {
       const txt = await res.text();
       throw new Error(`${res.status}: ${txt}`);
@@ -60,41 +87,34 @@
     return res.json();
   }
 
-  async function unlockAndLoad() {
-    const pass = getPass();
+  async function unlockAndLoad(overridePass = null) {
+    const pass = overridePass !== null ? overridePass : getPass();
     if (!pass) {
-      $("auth-notice").classList.remove("hidden");
-      $("editor-shell").classList.add("hidden");
-      $("logout-btn").classList.add("hidden");
-      setStatus("لطفاً پسورد ورود را در بالا وارد کنید.");
-      return;
-    }
-    if (!WORKER) {
-      setStatus("WORKER_URL تنظیم نشده است.", "status-err");
+      showGate();
       return;
     }
     try {
-      setStatus("در حال بررسی پسورد و بارگذاری اطلاعات...");
-      const data = await workerFetch("/api/more-games");
+      $("login-btn").disabled = true;
+      $("login-btn").textContent = "در حال بررسی...";
+      const data = await workerFetch("/api/more-games", {}, pass);
+      if (overridePass !== null) localStorage.setItem(PASS_KEY, overridePass);
       state = {
         enabled: data.enabled !== false,
         dialog: { enabled: !!data.dialog?.enabled, every_n_sessions: Number(data.dialog?.every_n_sessions) || 3 },
         promo_message: { ...state.promo_message, ...(data.promo_message || {}) },
         games: Array.isArray(data.games) ? data.games : [],
       };
-      $("auth-notice").classList.add("hidden");
-      $("editor-shell").classList.remove("hidden");
-      $("logout-btn").classList.remove("hidden");
+      showApp();
       syncFormFromState();
       renderGames();
       renderPreview();
-      setStatus("متصل شد! می‌توانید تغییرات را ویرایش و منتشر کنید.", "status-ok");
+      setStatus("اطلاعات بارگذاری شد؛ آمادهٔ ویرایش و انتشار است.", "status-ok");
     } catch (e) {
       localStorage.removeItem(PASS_KEY);
-      $("auth-notice").classList.remove("hidden");
-      $("editor-shell").classList.add("hidden");
-      $("logout-btn").classList.add("hidden");
-      setStatus("خطا: " + e.message, "status-err");
+      showGate(e.message || "خطا در ورود");
+    } finally {
+      $("login-btn").disabled = false;
+      $("login-btn").textContent = "ورود به ویرایشگر";
     }
   }
 
@@ -152,9 +172,9 @@
           <strong>${escapeHtml(g.title || "بازی جدید")}</strong>
           <div class="row-actions">
             <label class="switch-row" style="font-size:12px;"><input type="checkbox" data-k="enabled" ${g.enabled !== false ? "checked" : ""} /> فعال</label>
-            <button class="btn ghost" data-act="up" title="بالا">↑</button>
-            <button class="btn ghost" data-act="down" title="پایین">↓</button>
-            <button class="btn ghost" data-act="del" title="حذف">✕</button>
+            <button class="btn ghost" type="button" data-act="up" title="بالا">↑</button>
+            <button class="btn ghost" type="button" data-act="down" title="پایین">↓</button>
+            <button class="btn ghost danger" type="button" data-act="del" title="حذف">✕</button>
           </div>
         </div>
         <div class="form-grid">
@@ -225,20 +245,20 @@
 
   async function publishChanges() {
     readStateFromForm();
-    if (!getPass()) {
-      setStatus("ابتدا پسورد ورود را وارد کنید.", "status-err");
-      return;
-    }
     setStatus("در حال ذخیره و انتشار در بازی‌ها...");
+    showToast("در حال انتشار تغییرات...");
     try {
       await workerFetch("/api/more-games", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(state),
       });
-      setStatus("با موفقیت ذخیره و منتشر شد! ظرف ~۱ دقیقه در همه بازی‌ها فعال می‌شود.", "status-ok");
+      const okMsg = "با موفقیت ذخیره و منتشر شد! ظرف ~۱ دقیقه در همه بازی‌ها فعال می‌شود.";
+      setStatus(okMsg, "status-ok");
+      showToast(okMsg);
     } catch (e) {
       setStatus("خطا در انتشار: " + e.message, "status-err");
+      showToast("خطا در انتشار: " + e.message);
     }
   }
 
@@ -246,16 +266,19 @@
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
-  $("save-pat-btn").addEventListener("click", () => {
-    const v = $("pat-input").value.trim();
+  $("toggle-pass").addEventListener("click", () => {
+    $("gate-pass").type = $("gate-pass").type === "password" ? "text" : "password";
+  });
+  $("login-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = $("gate-pass").value.trim();
     if (!v) return;
-    localStorage.setItem(PASS_KEY, v);
-    $("pat-input").value = "";
-    unlockAndLoad();
+    $("gate-pass").value = "";
+    unlockAndLoad(v);
   });
   $("logout-btn").addEventListener("click", () => {
     localStorage.removeItem(PASS_KEY);
-    unlockAndLoad();
+    showGate();
   });
   document.querySelectorAll("input, textarea, select").forEach((el) => el.addEventListener("input", renderPreview));
   $("btn-add-game").addEventListener("click", () => {
@@ -271,6 +294,7 @@
     readStateFromForm();
     await navigator.clipboard.writeText(JSON.stringify(state));
     setStatus("JSON فشرده برای Firebase Remote Config کپی شد.", "status-ok");
+    showToast("JSON کپی شد.");
   });
   $("btn-publish").addEventListener("click", publishChanges);
   unlockAndLoad();

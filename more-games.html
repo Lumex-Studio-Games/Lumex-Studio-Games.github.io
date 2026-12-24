@@ -7,141 +7,169 @@
   <link rel="icon" href="assets/icons/screwdom.png" type="image/png" />
   <link rel="stylesheet" href="styles.css" />
   <style>
-    .grid-2 { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 16px; align-items: start; }
-    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 18px; align-items: start; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
-    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted, #b9b2d6); }
-    label.field input, label.field textarea, label.field select {
-      background: rgba(255,255,255,0.06); color: inherit; border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 10px; padding: 9px 11px; font-size: 14px; font-family: inherit;
-    }
+    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; color: var(--muted); }
     .game-item {
-      border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px;
-      background: rgba(255,255,255,0.03); margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: rgba(7, 10, 20, 0.55);
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
     }
-    .game-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .game-item:hover { border-color: rgba(139, 92, 246, 0.45); }
+    .game-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
     .game-icon-preview {
-      width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      width: 46px; height: 46px; border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
       font-weight: 900; color: #fff; font-size: 20px; overflow: hidden; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.14);
     }
     .game-icon-preview img { width: 100%; height: 100%; object-fit: cover; }
-    .row-actions { display: flex; gap: 6px; margin-right: auto; flex-wrap: wrap; }
+    .row-actions { display: flex; gap: 6px; margin-right: auto; flex-wrap: wrap; align-items: center; }
     .phone-frame {
-      background: #15102b; border: 2px solid #7a4dff; border-radius: 26px; padding: 16px;
-      color: #fff; position: sticky; top: 16px;
+      background: linear-gradient(180deg, #161030, #0d0a1f);
+      border: 2px solid rgba(139, 92, 246, 0.55);
+      border-radius: 28px;
+      padding: 18px;
+      color: #fff;
+      position: sticky;
+      top: 84px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
     }
-    .phone-banner { width: 100%; height: 130px; object-fit: cover; border-radius: 16px; margin-bottom: 10px; background: rgba(255,255,255,0.08); }
+    .phone-banner { width: 100%; height: 136px; object-fit: cover; border-radius: 16px; margin-bottom: 10px; background: rgba(255,255,255,0.08); }
     .promo-card { border: 1px solid rgba(255,212,92,0.55); border-radius: 20px; padding: 14px; background: #1e163d; margin-bottom: 14px; text-align: center; }
-    .cta-pill { display: inline-block; width: 100%; box-sizing: border-box; text-align: center; padding: 11px; border-radius: 99px; background: linear-gradient(#63e68a,#1fb665); color: #06260f; font-weight: 900; margin-top: 8px; }
+    .cta-pill { display: inline-block; width: 100%; text-align: center; padding: 11px; border-radius: 99px; background: linear-gradient(#63e68a,#1fb665); color: #06260f; font-weight: 900; margin-top: 8px; }
     .mini-row { display: flex; align-items: center; gap: 10px; background: #241c45; border-radius: 14px; padding: 9px; margin-bottom: 8px; direction: ltr; text-align: left; }
     .mini-get { margin-left: auto; background: #1fb665; color: #06260f; font-weight: 800; font-size: 11px; padding: 5px 12px; border-radius: 99px; }
-    .switch-row { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-    .status-ok { color: #63e68a; }
-    .status-err { color: #ff6b6b; }
-    pre.json-box { max-height: 200px; overflow: auto; background: rgba(0,0,0,0.35); padding: 10px; border-radius: 10px; direction: ltr; text-align: left; font-size: 12px; }
+    .switch-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer; }
+    .status-ok { color: #6ee7b7; }
+    .status-err { color: #fca5a5; }
+    pre.json-box { max-height: 220px; overflow: auto; background: rgba(7, 10, 20, 0.85); padding: 12px; border-radius: 12px; border: 1px solid var(--border); direction: ltr; text-align: left; font-size: 12px; font-family: 'JetBrains Mono', monospace; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div>
-      <h1>بازی‌های بیشتر و پیام‌های تبلیغاتی</h1>
-      <p class="muted">ویرایش مستقیم <code>more_games.json</code> با ورود امن با پسورد — فعال در تمام بازی‌های استودیو</p>
-    </div>
-    <div class="auth-box">
-      <a href="index.html" class="btn ghost">← داشبورد اصلی</a>
-      <input type="password" id="pat-input" placeholder="پسورد ورود به پنل" />
-      <button id="save-pat-btn" class="btn primary">ورود</button>
-      <button id="logout-btn" class="btn ghost hidden">خروج</button>
-    </div>
-  </header>
 
-  <main class="container">
-    <section id="auth-notice" class="card notice">
-      برای ویرایش و انتشار تغییرات، <strong>پسورد ورود به پنل</strong> را در بالا وارد کنید و روی «ورود» بزنید.
-    </section>
-
-    <section class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
-      <div>
-        <strong>لینک عمومی JSON (خوانده‌شده توسط بازی‌ها):</strong>
-        <a href="more_games.json" target="_blank" style="direction:ltr;display:inline-block;color:#a78bfa;font-weight:600;">https://lumex-studio-games.github.io/more_games.json</a>
-        <div id="status-msg" class="muted" style="margin-top:4px;">در حال بارگذاری...</div>
+  <!-- Dedicated Full-Screen Password Gate -->
+  <section id="auth-gate" class="gate-wrap">
+    <form id="login-form" class="gate-card">
+      <div class="gate-logo">🚀</div>
+      <h1>ویرایشگر بازی‌های بیشتر و تبلیغات</h1>
+      <p class="muted">برای ویرایش لیست بازی‌ها، بنرها و پیام تبلیغاتی داخل اپ‌ها، رمز عبور را وارد کنید.</p>
+      <div class="pass-field">
+        <input type="password" id="gate-pass" autocomplete="current-password" placeholder="رمز عبور پنل..." required />
+        <button type="button" id="toggle-pass" class="eye-btn" title="نمایش/مخفی کردن رمز">👁</button>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button id="btn-copy-json" class="btn">کپی JSON برای Firebase</button>
-        <button id="btn-publish" class="btn primary">ذخیره و انتشار در بازی‌ها</button>
+      <button type="submit" id="login-btn" class="btn primary" style="width:100%;padding:12px;">ورود به ویرایشگر</button>
+      <div id="gate-error" class="gate-error"></div>
+    </form>
+  </section>
+
+  <!-- Protected Editor Shell -->
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">L</div>
+        <div>
+          <h1>بازی‌های بیشتر و پیام‌های تبلیغاتی</h1>
+          <p class="muted">ویرایش مستقیم <code>more_games.json</code> — فعال در تمام بازی‌های استودیو</p>
+        </div>
       </div>
-    </section>
+      <nav class="nav-pills">
+        <a href="index.html" class="nav-pill">داشبورد اصلی</a>
+        <a href="more-games.html" class="nav-pill active">بازی‌های بیشتر و تبلیغات</a>
+        <button id="logout-btn" class="nav-pill danger" type="button">خروج</button>
+      </nav>
+    </header>
 
-    <div id="editor-shell" class="grid-2 hidden">
-      <div>
-        <section class="card">
-          <h2>تنظیمات کلی نمایش</h2>
-          <div class="form-grid" style="margin-top:10px;">
-            <label class="switch-row"><input type="checkbox" id="global-enabled" /> کل بخش بازی‌های بیشتر فعال باشد</label>
-            <label class="switch-row"><input type="checkbox" id="dialog-enabled" /> دیالوگ لیست بازی‌ها خودکار باز شود</label>
-            <label class="field">نمایش دیالوگ لیست هر چند بار اجرای اپ؟
-              <input type="number" id="dialog-every" min="1" max="50" value="3" />
-            </label>
-          </div>
-        </section>
+    <main class="container">
+      <section class="card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+        <div>
+          <strong>فایل عمومی JSON (خوانده‌شده توسط همه بازی‌ها):</strong>
+          <a href="more_games.json" target="_blank" style="direction:ltr;display:inline-block;color:#c4b5fd;font-weight:600;">https://lumex-studio-games.github.io/more_games.json</a>
+          <div id="status-msg" class="muted" style="margin-top:4px;">آمادهٔ ویرایش</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn-copy-json" class="btn" type="button">کپی JSON برای Firebase</button>
+          <button id="btn-publish" class="btn primary" type="button">ذخیره و انتشار در بازی‌ها</button>
+        </div>
+      </section>
 
-        <section class="card">
-          <div class="section-head">
-            <h2>پیام تبلیغاتی داخلی (پاپ‌آپ کمپین)</h2>
-            <button id="btn-new-campaign" class="btn">+ کمپین جدید (ریست شمارنده)</button>
-          </div>
-          <div class="form-grid" style="margin-top:10px;">
-            <label class="switch-row"><input type="checkbox" id="promo-enabled" /> نمایش این پیام فعال باشد</label>
-            <label class="field">شناسه کمپین (تغییر آن شمارنده کاربر را ریست می‌کند)
-              <input type="text" id="promo-id" dir="ltr" placeholder="promo_2026_12_screwdom" />
-            </label>
-            <label class="field">عنوان پیام
-              <input type="text" id="promo-title" placeholder="Try Screw Toybox 3D!" />
-            </label>
-            <label class="field">متن دکمه (CTA)
-              <input type="text" id="promo-cta" placeholder="Play Now" />
-            </label>
-            <label class="field" style="grid-column:1 / -1;">متن پیام
-              <textarea id="promo-body" rows="2" placeholder="Unscrew colorful 3D toys bolt by bolt..."></textarea>
-            </label>
-            <label class="field">پکیج‌نام یا لینک گوگل‌پلی هدف
-              <input type="text" id="promo-target" dir="ltr" placeholder="com.zenithpuzzle.screw.toybox.nuts.bolts" />
-            </label>
-            <label class="field">لینک تصویر/بنر (https://)
-              <input type="url" id="promo-image" dir="ltr" placeholder="https://..." />
-            </label>
-            <label class="field">هر چند بار باز شدن اپ نشان داده شود؟
-              <input type="number" id="promo-every" min="1" max="50" value="2" />
-            </label>
-            <label class="field">حداکثر تعداد کل نمایش به هر کاربر (0 = نامحدود)
-              <input type="number" id="promo-max" min="0" max="100" value="3" />
-            </label>
-          </div>
-        </section>
+      <div class="grid-2">
+        <div style="display:grid;gap:18px;">
+          <section class="card">
+            <h2 style="margin:0 0 12px;font-size:1.08rem;">تنظیمات کلی نمایش</h2>
+            <div class="form-grid">
+              <label class="switch-row"><input type="checkbox" id="global-enabled" /> کل بخش بازی‌های بیشتر فعال باشد</label>
+              <label class="switch-row"><input type="checkbox" id="dialog-enabled" /> دیالوگ لیست بازی‌ها خودکار باز شود</label>
+              <label class="field">نمایش دیالوگ لیست هر چند بار اجرای اپ؟
+                <input type="number" id="dialog-every" min="1" max="50" value="3" />
+              </label>
+            </div>
+          </section>
 
-        <section class="card">
-          <div class="section-head">
-            <h2>لیست بازی‌های بیشتر</h2>
-            <button id="btn-add-game" class="btn primary">+ افزودن بازی</button>
-          </div>
-          <div id="games-container" style="margin-top:10px;"></div>
-        </section>
+          <section class="card">
+            <div class="section-head">
+              <h2>پیام تبلیغاتی داخلی (پاپ‌آپ کمپین)</h2>
+              <button id="btn-new-campaign" class="btn" type="button">+ کمپین جدید (ریست شمارنده)</button>
+            </div>
+            <div class="form-grid">
+              <label class="switch-row"><input type="checkbox" id="promo-enabled" /> نمایش این پیام فعال باشد</label>
+              <label class="field">شناسه کمپین (تغییر آن شمارنده کاربر را ریست می‌کند)
+                <input type="text" id="promo-id" dir="ltr" placeholder="promo_2026_12_screwdom" />
+              </label>
+              <label class="field">عنوان پیام
+                <input type="text" id="promo-title" placeholder="Try Screw Toybox 3D!" />
+              </label>
+              <label class="field">متن دکمه (CTA)
+                <input type="text" id="promo-cta" placeholder="Play Now" />
+              </label>
+              <label class="field" style="grid-column:1 / -1;">متن پیام
+                <textarea id="promo-body" rows="2" placeholder="Unscrew colorful 3D toys bolt by bolt..."></textarea>
+              </label>
+              <label class="field">پکیج‌نام یا لینک گوگل‌پلی هدف
+                <input type="text" id="promo-target" dir="ltr" placeholder="com.zenithpuzzle.screw.toybox.nuts.bolts" />
+              </label>
+              <label class="field">لینک تصویر/بنر (https://)
+                <input type="url" id="promo-image" dir="ltr" placeholder="https://..." />
+              </label>
+              <label class="field">هر چند بار باز شدن اپ نشان داده شود؟
+                <input type="number" id="promo-every" min="1" max="50" value="2" />
+              </label>
+              <label class="field">حداکثر تعداد کل نمایش به هر کاربر (0 = نامحدود)
+                <input type="number" id="promo-max" min="0" max="100" value="3" />
+              </label>
+            </div>
+          </section>
 
-        <section class="card">
-          <h3>خروجی JSON</h3>
-          <pre id="json-preview" class="json-box"></pre>
-        </section>
+          <section class="card">
+            <div class="section-head">
+              <h2>لیست بازی‌های بیشتر</h2>
+              <button id="btn-add-game" class="btn primary" type="button">+ افزودن بازی</button>
+            </div>
+            <div id="games-container"></div>
+          </section>
+
+          <section class="card">
+            <h3 style="margin:0 0 10px;font-size:1rem;">خروجی JSON</h3>
+            <pre id="json-preview" class="json-box"></pre>
+          </section>
+        </div>
+
+        <aside class="phone-frame">
+          <div style="font-size:12px;color:#b9b2d6;margin-bottom:10px;text-align:center;">پیش‌نمایش زنده داخل بازی</div>
+          <div id="preview-promo" class="promo-card" dir="ltr"></div>
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;direction:ltr;text-align:left;">More games</div>
+          <div id="preview-games"></div>
+        </aside>
       </div>
+    </main>
+  </div>
 
-      <aside class="phone-frame">
-        <div style="font-size:12px;color:#b9b2d6;margin-bottom:10px;text-align:center;">پیش‌نمایش زنده داخل بازی</div>
-        <div id="preview-promo" class="promo-card" dir="ltr"></div>
-        <div style="font-size:13px;font-weight:800;margin-bottom:8px;direction:ltr;text-align:left;">More games</div>
-        <div id="preview-games"></div>
-      </aside>
-    </div>
-  </main>
+  <div id="toast" class="toast hidden"></div>
 
   <script src="config.js"></script>
   <script src="more-games.js"></script>
