@@ -5,131 +5,529 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lumex Studio — Control Center</title>
   <link rel="icon" href="assets/icons/fancy-hole.png" type="image/png" />
-  <link rel="stylesheet" href="styles.css?v=20261224" />
+  <script src="theme-init.js?v=20261227"></script>
+  <link rel="stylesheet" href="themes.css?v=20261227" />
+  <link rel="stylesheet" href="styles.css?v=20261227" />
 </head>
 <body>
 
-  <!-- Dedicated Full-Screen Password Gate -->
-  <section id="auth-gate" class="gate-wrap">
-    <form id="login-form" class="gate-card">
-      <div class="gate-logo">🔐</div>
-      <h1 id="gate-title">Lumex Studio — Control Center</h1>
-      <p class="muted">برای مشاهدهٔ آمار بازی‌ها، اپلیکیشن AppLock و مدیریت تبلیغات، رمز عبور را وارد کنید.</p>
-      <div class="pass-field">
-        <input type="password" id="gate-pass" autocomplete="current-password" placeholder="رمز عبور پنل..." required />
-        <button type="button" id="toggle-pass" class="eye-btn" title="نمایش/مخفی کردن رمز">👁</button>
+  <!-- Dedicated Full-Screen Password Gate (Isolated from #app-shell) -->
+  <section id="auth-gate" class="gate-wrap" aria-label="احراز هویت">
+    <div class="gate-top-tools">
+      <button type="button" class="btn sm outline" data-open-appearance aria-label="تغییر ظاهر پنل">
+        <span data-icon="palette" data-icon-cls="icon-sm"></span>
+        <span data-current-theme-label>Aurora Glass</span>
+      </button>
+    </div>
+
+    <form id="login-form" class="gate-card" novalidate>
+      <div class="gate-emblem" aria-hidden="true">
+        <span data-icon="shield-check" data-icon-cls="icon-xl"></span>
       </div>
-      <button type="submit" id="login-btn" class="btn primary" style="width:100%;padding:12px;">ورود به پنل</button>
-      <div id="gate-error" class="gate-error"></div>
+      <div class="gate-badge">
+        <span data-icon="lock" data-icon-cls="icon-sm"></span>
+        <span class="ltr-inline">LUMEX OPS PROXY</span>
+      </div>
+      <h1 id="gate-title">Lumex Studio — Control Center</h1>
+      <p class="gate-desc">برای مشاهده آمار بازی‌ها، اپلیکیشن‌ها و مدیریت سرویس‌های استودیو وارد شوید.</p>
+
+      <div class="pass-field">
+        <label for="gate-pass" class="sr-only">رمز عبور پنل</label>
+        <input type="password" id="gate-pass" name="gate-pass" autocomplete="current-password" placeholder="رمز عبور پنل..." required />
+        <button type="button" id="toggle-pass" class="eye-btn" title="نمایش یا مخفی کردن رمز" aria-label="نمایش یا مخفی کردن رمز" aria-pressed="false">
+          <span data-icon="eye"></span>
+        </button>
+      </div>
+
+      <button type="submit" id="login-btn" class="btn primary lg" style="width:100%;">ورود به پنل</button>
+      <div id="gate-error" class="gate-error" role="alert" aria-live="assertive"></div>
+
+      <div class="gate-footer-note">
+        <span data-icon="shield-check" data-icon-cls="icon-sm"></span>
+        <span>اتصال رمزنگاری‌شده به Cloudflare Worker • بدون افشای کلید در مرورگر</span>
+      </div>
     </form>
   </section>
 
   <!-- Main Protected Dashboard Shell (Hidden until password verified) -->
   <div id="app-shell" class="hidden">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark">L</div>
-        <div>
-          <h1 id="org-title">Lumex Studio — Control Center</h1>
-          <p id="org-subtitle" class="muted">مرکز کنترل بازی‌ها و اپلیکیشن‌ها</p>
+    <div class="app-layout">
+      <!-- Desktop Collapsible Sidebar -->
+      <aside class="sidebar" aria-label="منوی اصلی">
+        <div class="sidebar-brand">
+          <a href="index.html" class="brand-link">
+            <div class="brand-mark">L</div>
+            <div class="brand-meta">
+              <div class="brand-name">Lumex Studio</div>
+              <div class="brand-role">CONTROL CENTER</div>
+            </div>
+          </a>
+          <button type="button" id="sidebar-collapse-btn" class="btn ghost icon-only sm" title="جمع/باز کردن منو" aria-label="جمع یا باز کردن منو">
+            <span data-icon="panel-left" data-icon-cls="icon-sm"></span>
+          </button>
         </div>
-      </div>
-      <nav class="nav-pills">
-        <a href="index.html" class="nav-pill active">داشبورد اصلی</a>
-        <a href="more-games.html" class="nav-pill">بازی‌های بیشتر و تبلیغات</a>
-        <button id="btn-refresh" class="nav-pill" type="button">↻ بروزرسانی</button>
-        <button id="logout-btn" class="nav-pill danger" type="button">خروج</button>
-      </nav>
-    </header>
 
-    <main class="container">
-      <!-- KPI Summary Cards -->
-      <section class="grid stats">
-        <div class="card stat">
-          <span class="label">تعداد اپ‌ها و بازی‌ها</span>
-          <strong id="stat-apps">—</strong>
-          <span class="sub" id="stat-apps-sub">بازی‌ها + AppLock</span>
-        </div>
-        <div class="card stat green">
-          <span class="label">کاربران / آمار ۷ روز اخیر</span>
-          <strong id="stat-users">—</strong>
-          <span class="sub" id="stat-users-sub">Play Vitals + Snapshot</span>
-        </div>
-        <div class="card stat pink">
-          <span class="label">سرویس‌های متصل</span>
-          <strong id="stat-integrations">—</strong>
-          <span class="sub">Play Console • Firebase • AdMob</span>
-        </div>
-        <div class="card stat amber">
-          <span class="label">باگ‌های باز / آخرین همگام‌سازی</span>
-          <strong id="stat-bugs">—</strong>
-          <span class="sub" id="stat-updated">—</span>
-        </div>
-      </section>
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <div class="nav-section-label">OVERVIEW</div>
+            <a href="#overview" class="nav-item active" data-nav-target="overview">
+              <span data-icon="layout-dashboard"></span>
+              <span class="nav-text">داشبورد کلی</span>
+            </a>
+            <a href="#portfolio" class="nav-item" data-nav-target="portfolio">
+              <span data-icon="gamepad-2"></span>
+              <span class="nav-text">اپلیکیشن‌ها و بازی‌ها</span>
+            </a>
+          </div>
 
-      <!-- App Cards Overview (Games + AppLock) -->
-      <section class="card">
-        <div class="section-head">
-          <h2>اپلیکیشن‌ها و بازی‌های استودیو</h2>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a href="more-games.html" class="btn primary">مدیریت تبلیغات داخلی ←</a>
-            <button id="btn-sync" class="btn" type="button">همگام‌سازی آمار الآن</button>
+          <div class="nav-group">
+            <div class="nav-section-label">MANAGEMENT</div>
+            <a href="more-games.html" class="nav-item">
+              <span data-icon="layers"></span>
+              <span class="nav-text">بازی‌های بیشتر و Remote Config</span>
+            </a>
+            <a href="more-games.html#section-promo" class="nav-item">
+              <span data-icon="megaphone"></span>
+              <span class="nav-text">کمپین‌های داخلی</span>
+            </a>
+            <a href="notifications.html" class="nav-item">
+              <span data-icon="bell"></span>
+              <span class="nav-text">ارسال نوتیفیکیشن</span>
+            </a>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-section-label">OPERATIONS</div>
+            <a href="#operations" class="nav-item" data-nav-target="operations">
+              <span data-icon="terminal"></span>
+              <span class="nav-text">بیلد و GitHub Actions</span>
+            </a>
+            <a href="#runs-section" class="nav-item" data-nav-target="runs-section">
+              <span data-icon="activity"></span>
+              <span class="nav-text">وضعیت بیلدها و خروجی AAB</span>
+            </a>
+            <a href="#bugs" class="nav-item" data-nav-target="bugs">
+              <span data-icon="bug"></span>
+              <span class="nav-text">گزارش خطای تسترها</span>
+            </a>
+            <a href="#integrations" class="nav-item" data-nav-target="integrations">
+              <span data-icon="plug"></span>
+              <span class="nav-text">جدول و سرویس‌ها</span>
+            </a>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-section-label">SYSTEM</div>
+            <button type="button" class="nav-item" data-open-appearance>
+              <span data-icon="palette"></span>
+              <span class="nav-text">ظاهر و پوسته‌ها</span>
+            </button>
+          </div>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-footer-card">
+            <span>پوسته فعال</span>
+            <span class="badge neutral ltr-inline" data-current-theme-label>Aurora Glass</span>
           </div>
         </div>
-        <div id="apps-cards" class="apps-grid"></div>
-      </section>
+      </aside>
 
-      <!-- Detailed Technical Table -->
-      <section class="card">
-        <div class="section-head">
-          <h2>جدول جزئیات فنی و شناسه‌ها</h2>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>اپلیکیشن / بازی</th>
-                <th>پکیج اندروید</th>
-                <th>وضعیت Play</th>
-                <th>نسخه زنده</th>
-                <th>Firebase Project</th>
-                <th>AdMob App ID</th>
-                <th>آخرین آپدیت</th>
-              </tr>
-            </thead>
-            <tbody id="apps-tbody"></tbody>
-          </table>
-        </div>
-      </section>
+      <!-- Main Column -->
+      <div class="main-column">
+        <header class="topbar">
+          <div class="topbar-start">
+            <button type="button" id="mobile-nav-toggle" class="btn ghost icon-only mobile-menu-btn" aria-label="باز کردن منو" aria-expanded="false">
+              <span data-icon="menu"></span>
+            </button>
+            <div class="page-heading">
+              <div class="breadcrumb">
+                <span>Lumex Studio</span>
+                <span data-icon="chevron-left" data-icon-cls="icon-sm"></span>
+                <span>نمای کلی عملیات</span>
+              </div>
+              <h1 id="org-title" class="page-title">Lumex Studio — Control Center</h1>
+              <p id="org-subtitle" class="muted">مرکز کنترل بازی‌ها و اپلیکیشن‌ها</p>
+            </div>
+          </div>
 
-      <!-- Quick Actions -->
-      <section class="card">
-        <div class="section-head">
-          <h2>عملیات سریع (GitHub Actions)</h2>
-        </div>
-        <div class="actions-row">
-          <select id="action-app"></select>
-          <button id="btn-play-vitals" class="btn" type="button">بررسی Play Vitals &amp; Installs</button>
-          <button id="btn-fb-rc" class="btn" type="button">دریافت Firebase Remote Config</button>
-          <button id="btn-admob" class="btn" type="button">گزارش ۷ روزه AdMob</button>
-        </div>
-        <p id="action-feedback" class="muted" style="margin-top:10px;"></p>
-      </section>
+          <div class="topbar-actions">
+            <div id="conn-pill" class="conn-pill" title="وضعیت اتصال به Worker">
+              <span class="conn-dot" id="conn-dot"></span>
+              <span class="conn-text" id="conn-text">متصل</span>
+            </div>
+            <button type="button" class="btn sm outline hide-mobile" data-open-appearance title="انتخاب پوسته">
+              <span data-icon="palette" data-icon-cls="icon-sm"></span>
+              <span data-current-theme-label>Aurora Glass</span>
+            </button>
+            <button id="btn-refresh" class="btn sm outline" type="button">
+              <span data-icon="refresh-cw" data-icon-cls="icon-sm"></span>
+              <span class="hide-mobile">بروزرسانی</span>
+            </button>
+            <button id="logout-btn" class="btn sm danger" type="button">
+              <span data-icon="log-out" data-icon-cls="icon-sm"></span>
+              <span class="hide-mobile">خروج</span>
+            </button>
+          </div>
+        </header>
 
-      <!-- Bug Reports -->
-      <section class="card">
-        <div class="section-head">
-          <h2>گزارش خطای تسترها (با اسکرین‌شات)</h2>
-          <a id="new-bug-link" target="_blank" rel="noopener" class="btn primary">+ ثبت خطای جدید</a>
+        <main class="page-content">
+          <!-- KPI Summary Cards -->
+          <section id="overview" class="kpi-grid" aria-label="شاخص‌های کلیدی استودیو">
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">تعداد اپ‌ها و بازی‌ها</span>
+                <span class="icon-box"><span data-icon="gamepad-2"></span></span>
+              </div>
+              <strong class="kpi-value" id="stat-apps">—</strong>
+              <span class="kpi-sub" id="stat-apps-sub">بازی‌ها + AppLock</span>
+            </article>
+
+            <article class="kpi-card kpi-users">
+              <div class="kpi-top">
+                <span class="kpi-label">نصب عمومی Play / کاربران ۷ روزه</span>
+                <span class="icon-box" style="color:var(--status-success);background:var(--status-success-bg);"><span data-icon="users"></span></span>
+              </div>
+              <strong class="kpi-value" id="stat-users">—</strong>
+              <span class="kpi-sub" id="stat-users-sub">Play Store + Vitals</span>
+            </article>
+
+            <article class="kpi-card kpi-integrations">
+              <div class="kpi-top">
+                <span class="kpi-label">وضعیت سرویس‌های متصل</span>
+                <span class="icon-box" style="color:var(--status-info);background:var(--status-info-bg);"><span data-icon="plug"></span></span>
+              </div>
+              <div id="stat-integrations" class="integrations-chips">—</div>
+              <span class="kpi-sub">Google Play • Firebase • AdMob</span>
+            </article>
+
+            <article class="kpi-card kpi-ops">
+              <div class="kpi-top">
+                <span class="kpi-label">باگ‌های باز و همگام‌سازی</span>
+                <span class="icon-box" style="color:var(--status-warn);background:var(--status-warn-bg);"><span data-icon="activity"></span></span>
+              </div>
+              <strong class="kpi-value" id="stat-bugs">—</strong>
+              <span class="kpi-sub" id="stat-updated">—</span>
+            </article>
+          </section>
+
+          <!-- Application Portfolio -->
+          <section id="portfolio" class="card">
+            <div class="section-head">
+              <div class="section-title-group">
+                <h2>
+                  <span data-icon="layers"></span>
+                  <span>اپلیکیشن‌ها و بازی‌های استودیو</span>
+                </h2>
+                <p class="muted">نمای وضعیت انتشار، نصب عمومی گوگل‌پلی، سلامت کرش، Remote Config و بیلد مستقیم گیتهاب</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a href="notifications.html" class="btn sm outline">
+                  <span data-icon="bell" data-icon-cls="icon-sm"></span>
+                  <span>ارسال نوتیف</span>
+                </a>
+                <a href="more-games.html" class="btn primary sm">
+                  <span data-icon="megaphone" data-icon-cls="icon-sm"></span>
+                  <span>مدیریت بازی‌های بیشتر</span>
+                </a>
+                <button id="btn-sync" class="btn sm outline" type="button">
+                  <span data-icon="refresh-cw" data-icon-cls="icon-sm"></span>
+                  <span>همگام‌سازی آمار الآن</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="portfolio-toolbar">
+              <div id="portfolio-filters" class="filter-tabs" role="tablist" aria-label="فیلتر اپلیکیشن‌ها">
+                <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">همه <span class="tab-count" data-count="all"></span></button>
+                <button type="button" class="filter-tab" data-filter="games" role="tab" aria-selected="false">بازی‌ها <span class="tab-count" data-count="games"></span></button>
+                <button type="button" class="filter-tab" data-filter="utilities" role="tab" aria-selected="false">ابزارها <span class="tab-count" data-count="utilities"></span></button>
+                <button type="button" class="filter-tab" data-filter="production" role="tab" aria-selected="false">Production <span class="tab-count" data-count="production"></span></button>
+                <button type="button" class="filter-tab" data-filter="testing" role="tab" aria-selected="false">Testing <span class="tab-count" data-count="testing"></span></button>
+              </div>
+
+              <div class="view-toggle" role="group" aria-label="نحوه نمایش">
+                <button type="button" id="view-grid-btn" class="active" aria-pressed="true">
+                  <span data-icon="grid" data-icon-cls="icon-sm"></span>
+                  <span>شبکه‌ای</span>
+                </button>
+                <button type="button" id="view-list-btn" aria-pressed="false">
+                  <span data-icon="list" data-icon-cls="icon-sm"></span>
+                  <span>لیستی</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="apps-cards" class="apps-grid"></div>
+          </section>
+
+          <!-- Detailed Technical Table -->
+          <section id="integrations" class="card">
+            <div class="section-head">
+              <div class="section-title-group">
+                <h2>
+                  <span data-icon="code"></span>
+                  <span>جدول جزئیات فنی و شناسه‌ها</span>
+                </h2>
+                <p class="muted">شناسه‌های اندروید، نصب عمومی گوگل‌پلی، نسخه زنده، پروژه فایربیس و AdMob با قابلیت کپی سریع</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="app-table-col">اپلیکیشن / بازی</th>
+                    <th>پکیج اندروید</th>
+                    <th>وضعیت Play</th>
+                    <th>نصب عمومی Play</th>
+                    <th>نسخه زنده</th>
+                    <th>Firebase Project</th>
+                    <th>AdMob App ID</th>
+                    <th>آخرین آپدیت</th>
+                  </tr>
+                </thead>
+                <tbody id="apps-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- GitHub Actions Quick Operations & Direct Build Trigger -->
+          <section id="operations" class="card">
+            <div class="section-head">
+              <div class="section-title-group">
+                <h2>
+                  <span data-icon="terminal"></span>
+                  <span>بیلد گیتهاب و عملیات سریع (GitHub Actions + Play API)</span>
+                </h2>
+                <p class="muted">ساخت نسخه جدید (.aab) در گیتهاب، آپلود/آپدیت مستقیم در گوگل‌پلی و اجرای دستورات سرویس‌ها</p>
+              </div>
+              <span id="ops-state-badge" class="badge neutral">آماده اجرا</span>
+            </div>
+
+            <div class="ops-panel">
+              <div class="ops-controls">
+                <select id="action-app" name="action-app" aria-label="انتخاب اپلیکیشن برای عملیات"></select>
+                <button id="btn-open-build-modal" class="btn primary" type="button">
+                  <span data-icon="upload-cloud" data-icon-cls="icon-sm"></span>
+                  <span>ساخت بیلد و آپدیت Play</span>
+                </button>
+                <button id="btn-play-vitals" class="btn secondary" type="button">
+                  <span data-icon="bar-chart" data-icon-cls="icon-sm"></span>
+                  <span>بررسی Play Vitals &amp; Installs</span>
+                </button>
+                <button id="btn-fb-rc" class="btn outline" type="button">
+                  <span data-icon="flame" data-icon-cls="icon-sm"></span>
+                  <span>دریافت Firebase Remote Config</span>
+                </button>
+                <button id="btn-admob" class="btn outline" type="button">
+                  <span data-icon="activity" data-icon-cls="icon-sm"></span>
+                  <span>گزارش ۷ روزه AdMob</span>
+                </button>
+              </div>
+
+              <div class="ops-feedback-bar">
+                <span data-icon="info" data-icon-cls="icon-sm"></span>
+                <span id="action-feedback" class="muted">یک اپلیکیشن را انتخاب کرده و عملیات بیلد، آپدیت Play یا بررسی آمار را اجرا کنید.</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Live GitHub Actions Workflow Runs & Artifacts -->
+          <section id="runs-section" class="card">
+            <div class="section-head">
+              <div class="section-title-group">
+                <h2>
+                  <span data-icon="activity"></span>
+                  <span>وضعیت اجرای ورک‌فلوها و خروجی بیلدها (GitHub Actions)</span>
+                </h2>
+                <p class="muted">پیگیری زنده بیلدهای در حال ساخت، وضعیت انتشار در گوگل‌پلی و لینک دانلود فایل‌های AAB</p>
+              </div>
+              <button id="btn-refresh-runs" class="btn sm outline" type="button">
+                <span data-icon="refresh-cw" data-icon-cls="icon-sm"></span>
+                <span>بروزرسانی لیست اجراها</span>
+              </button>
+            </div>
+            <div id="runs-list" class="runs-list"></div>
+          </section>
+
+          <!-- Tester Bug Reports -->
+          <section id="bugs" class="card">
+            <div class="section-head">
+              <div class="section-title-group">
+                <h2>
+                  <span data-icon="bug"></span>
+                  <span>گزارش خطای تسترها (با اسکرین‌شات)</span>
+                </h2>
+                <p class="muted">گزارش‌های باز ثبت‌شده در GitHub Issues به همراه تصاویر تست</p>
+              </div>
+              <a id="new-bug-link" target="_blank" rel="noopener" class="btn primary sm">
+                <span data-icon="plus" data-icon-cls="icon-sm"></span>
+                <span>ثبت خطای جدید</span>
+              </a>
+            </div>
+            <div id="bugs-list" class="bugs-grid"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Build & Direct Play Release Modal -->
+    <div id="build-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="build-modal-title">
+      <div class="modal-dialog">
+        <div class="modal-head">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="icon-box"><span data-icon="upload-cloud"></span></span>
+            <div>
+              <h2 id="build-modal-title">ساخت بیلد گیتهاب و آپدیت مستقیم در گوگل‌پلی</h2>
+              <p class="muted">ارسال دستور ساخت .aab و انتشار خودکار در مسیر انتخاب‌شده Play Console</p>
+            </div>
+          </div>
+          <button type="button" class="btn ghost icon-only" id="close-build-modal" aria-label="بستن">
+            <span data-icon="x"></span>
+          </button>
         </div>
-        <div id="bugs-list" class="bugs-grid"></div>
-      </section>
-    </main>
+
+        <form id="build-form" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="form-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
+            <label class="field">
+              <span class="field-label"><span>اپلیکیشن هدف</span></span>
+              <select id="build-app-select" name="build-app-select"></select>
+            </label>
+            <label class="field">
+              <span class="field-label"><span>مسیر انتشار گوگل‌پلی (Track)</span></span>
+              <select id="build-track" name="build-track">
+                <option value="alpha">Closed Testing (alpha)</option>
+                <option value="internal">Internal Testing (internal)</option>
+                <option value="beta">Open Testing (beta)</option>
+                <option value="production">Production (انتشار عمومی)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label"><span>وضعیت انتشار در Play</span></span>
+              <select id="build-release-status" name="build-release-status">
+                <option value="draft">Draft (پیش‌نویس برای بررسی نهایی)</option>
+                <option value="completed">Completed (انتشار مستقیم در ترک)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label"><span>حالت تبلیغات بیلد (AdMob)</span></span>
+              <select id="build-ads-mode" name="build-ads-mode">
+                <option value="keep">بدون تغییر (طبق app_config.properties)</option>
+                <option value="false">Test Ads (USE_PRODUCTION_ADS=false)</option>
+                <option value="true">Production Ads (USE_PRODUCTION_ADS=true)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="switch-card">
+            <div>
+              <div style="font-weight:700;font-size:0.86rem;">افزایش خودکار نسخه (Bump versionCode +1)</div>
+              <div class="field-hint">شماره نسخه را خودکار +1 افزایش داده و به مخزن گیتهاب کامیت می‌کند</div>
+            </div>
+            <label class="switch-control">
+              <input type="checkbox" id="build-bump-version" name="build-bump-version" checked />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="switch-card">
+            <div>
+              <div style="font-weight:700;font-size:0.86rem;">آپلود مستقیم فایل AAB به Google Play Console</div>
+              <div class="field-hint">در صورت غیرفعال بودن، فقط بیلد ساخته شده و به‌عنوان Artifact گیتهاب ذخیره می‌شود</div>
+            </div>
+            <label class="switch-control">
+              <input type="checkbox" id="build-upload-play" name="build-upload-play" checked />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field-label"><span>یادداشت نسخه (Release Notes - en-US)</span></span>
+            <textarea id="build-release-notes" name="build-release-notes" dir="ltr" rows="2" placeholder="Bug fixes and performance improvements."></textarea>
+          </label>
+
+          <div id="build-unity-note" class="ops-feedback-bar hidden">
+            <span data-icon="info" data-icon-cls="icon-sm"></span>
+            <span class="muted">نکته: Gem Sort پروژه Unity 6 است و به‌صورت خودکار روی Self-Hosted Windows Runner (یا cloud در صورت ثبت لایسنس) اجرا می‌شود.</span>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn outline" id="cancel-build-modal">انصراف</button>
+            <button type="submit" class="btn primary" id="submit-build-btn">
+              <span data-icon="upload-cloud" data-icon-cls="icon-sm"></span>
+              <span>شروع ساخت بیلد در گیتهاب</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Mobile Slide-Over Drawer -->
+    <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop hidden"></div>
+    <nav id="mobile-drawer" class="mobile-drawer hidden" aria-label="منوی موبایل">
+      <div class="sidebar-brand">
+        <div class="brand-link">
+          <div class="brand-mark">L</div>
+          <div class="brand-meta">
+            <div class="brand-name">Lumex Studio</div>
+            <div class="brand-role">CONTROL CENTER</div>
+          </div>
+        </div>
+        <button type="button" id="mobile-drawer-close" class="btn ghost icon-only sm" aria-label="بستن منو">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-section-label">OVERVIEW</div>
+        <a href="#overview" class="nav-item active"><span data-icon="layout-dashboard"></span><span>داشبورد کلی</span></a>
+        <a href="#portfolio" class="nav-item"><span data-icon="gamepad-2"></span><span>اپلیکیشن‌ها و بازی‌ها</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-section-label">MANAGEMENT</div>
+        <a href="more-games.html" class="nav-item"><span data-icon="layers"></span><span>بازی‌های بیشتر و Remote Config</span></a>
+        <a href="more-games.html#section-promo" class="nav-item"><span data-icon="megaphone"></span><span>کمپین‌های داخلی</span></a>
+        <a href="notifications.html" class="nav-item"><span data-icon="bell"></span><span>ارسال نوتیفیکیشن</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-section-label">OPERATIONS</div>
+        <a href="#operations" class="nav-item"><span data-icon="terminal"></span><span>بیلد و GitHub Actions</span></a>
+        <a href="#runs-section" class="nav-item"><span data-icon="activity"></span><span>وضعیت بیلدها</span></a>
+        <a href="#bugs" class="nav-item"><span data-icon="bug"></span><span>گزارش خطای تسترها</span></a>
+        <a href="#integrations" class="nav-item"><span data-icon="plug"></span><span>جدول و سرویس‌ها</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-section-label">SYSTEM</div>
+        <button type="button" class="nav-item" data-open-appearance data-close-drawer>
+          <span data-icon="palette"></span><span>ظاهر و پوسته‌ها</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="ناوبری سریع موبایل">
+      <a href="index.html" class="mobile-nav-link active">
+        <span data-icon="layout-dashboard" data-icon-cls="icon-sm"></span>
+        <span>داشبورد</span>
+      </a>
+      <a href="more-games.html" class="mobile-nav-link">
+        <span data-icon="layers" data-icon-cls="icon-sm"></span>
+        <span>بازی‌ها</span>
+      </a>
+      <a href="notifications.html" class="mobile-nav-link">
+        <span data-icon="bell" data-icon-cls="icon-sm"></span>
+        <span>نوتیف</span>
+      </a>
+      <button type="button" class="mobile-nav-link" data-open-appearance>
+        <span data-icon="palette" data-icon-cls="icon-sm"></span>
+        <span>ظاهر</span>
+      </button>
+    </nav>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=20261224"></script>
-  <script src="app.js?v=20261224"></script>
+  <script src="config.js?v=20261227"></script>
+  <script src="ui-core.js?v=20261227"></script>
+  <script src="app.js?v=20261227"></script>
 </body>
 </html>

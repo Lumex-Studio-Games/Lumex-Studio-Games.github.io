@@ -3,201 +3,648 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مدیریت بازی‌های بیشتر، دیالوگ و پیام تبلیغاتی — Lumex Studio</title>
+  <title>More Games &amp; Campaign Manager — Lumex Studio</title>
   <link rel="icon" href="assets/icons/screwdom.png" type="image/png" />
-  <link rel="stylesheet" href="styles.css?v=20261224b" />
-  <style>
-    .grid-2 { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 18px; align-items: start; }
-    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
-    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; color: var(--muted); }
-    .game-item {
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      background: rgba(7, 10, 20, 0.55);
-      margin-bottom: 12px;
-      transition: border-color 0.2s;
-    }
-    .game-item:hover { border-color: rgba(139, 92, 246, 0.45); }
-    .game-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-    .game-icon-preview {
-      width: 46px; height: 46px; border-radius: 13px;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; color: #fff; font-size: 20px; overflow: hidden; flex-shrink: 0;
-      border: 1px solid rgba(255,255,255,0.14);
-    }
-    .game-icon-preview img { width: 100%; height: 100%; object-fit: cover; }
-    .row-actions { display: flex; gap: 6px; margin-right: auto; flex-wrap: wrap; align-items: center; }
-    .phone-frame {
-      background: linear-gradient(180deg, #161030, #0d0a1f);
-      border: 2px solid rgba(139, 92, 246, 0.55);
-      border-radius: 28px;
-      padding: 18px;
-      color: #fff;
-      position: sticky;
-      top: 84px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
-    }
-    .phone-banner { width: 100%; height: 136px; object-fit: cover; border-radius: 16px; margin-bottom: 10px; background: rgba(255,255,255,0.08); }
-    .promo-card { border: 1px solid rgba(255,212,92,0.55); border-radius: 20px; padding: 14px; background: #1e163d; margin-bottom: 14px; text-align: center; }
-    .dialog-card { border: 1px solid rgba(167,139,250,0.45); border-radius: 20px; padding: 14px; background: #191334; margin-bottom: 14px; }
-    .cta-pill { display: inline-block; width: 100%; text-align: center; padding: 11px; border-radius: 99px; background: linear-gradient(#63e68a,#1fb665); color: #06260f; font-weight: 900; margin-top: 8px; }
-    .mini-row { display: flex; align-items: center; gap: 10px; background: #241c45; border-radius: 14px; padding: 9px; margin-bottom: 8px; direction: ltr; text-align: left; }
-    .mini-get { margin-left: auto; background: #1fb665; color: #06260f; font-weight: 800; font-size: 11px; padding: 5px 12px; border-radius: 99px; }
-    .switch-row { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; cursor: pointer; }
-    .status-ok { color: #6ee7b7; }
-    .status-err { color: #fca5a5; }
-    pre.json-box { max-height: 220px; overflow: auto; background: rgba(7, 10, 20, 0.85); padding: 12px; border-radius: 12px; border: 1px solid var(--border); direction: ltr; text-align: left; font-size: 12px; font-family: 'JetBrains Mono', monospace; }
-  </style>
+  <script src="theme-init.js?v=20261227"></script>
+  <link rel="stylesheet" href="themes.css?v=20261227" />
+  <link rel="stylesheet" href="styles.css?v=20261227" />
+  <link rel="stylesheet" href="editor.css?v=20261227" />
 </head>
 <body>
 
-  <!-- Dedicated Full-Screen Password Gate -->
-  <section id="auth-gate" class="gate-wrap">
-    <form id="login-form" class="gate-card">
-      <div class="gate-logo">🚀</div>
-      <h1>ویرایشگر بازی‌های بیشتر و تبلیغات</h1>
-      <p class="muted">برای ویرایش لیست بازی‌ها، دیالوگ پیشنهادی و پیام تبلیغاتی داخل اپ‌ها، رمز عبور را وارد کنید.</p>
-      <div class="pass-field">
-        <input type="password" id="gate-pass" autocomplete="current-password" placeholder="رمز عبور پنل..." required />
-        <button type="button" id="toggle-pass" class="eye-btn" title="نمایش/مخفی کردن رمز">👁</button>
+  <!-- Dedicated Full-Screen Password Gate (Isolated from #app-shell) -->
+  <section id="auth-gate" class="gate-wrap" aria-label="احراز هویت ویرایشگر">
+    <div class="gate-top-tools">
+      <button type="button" class="btn sm outline" data-open-appearance aria-label="تغییر ظاهر پنل">
+        <span data-icon="palette" data-icon-cls="icon-sm"></span>
+        <span data-current-theme-label>Aurora Glass</span>
+      </button>
+    </div>
+
+    <form id="login-form" class="gate-card" novalidate>
+      <div class="gate-emblem" aria-hidden="true">
+        <span data-icon="megaphone" data-icon-cls="icon-xl"></span>
       </div>
-      <button type="submit" id="login-btn" class="btn primary" style="width:100%;padding:12px;">ورود به ویرایشگر</button>
-      <div id="gate-error" class="gate-error"></div>
+      <div class="gate-badge">
+        <span data-icon="lock" data-icon-cls="icon-sm"></span>
+        <span class="ltr-inline">MORE GAMES &amp; REMOTE CONFIG</span>
+      </div>
+      <h1>More Games &amp; Campaign Manager</h1>
+      <p class="gate-desc">مدیریت اختصاصی بازی‌های پیشنهادی، دیالوگ‌ها، زمان‌بندی نمایش و کمپین‌های هر اپ.</p>
+
+      <div class="pass-field">
+        <label for="gate-pass" class="sr-only">رمز عبور پنل</label>
+        <input type="password" id="gate-pass" name="gate-pass" autocomplete="current-password" placeholder="رمز عبور پنل..." required />
+        <button type="button" id="toggle-pass" class="eye-btn" title="نمایش یا مخفی کردن رمز" aria-label="نمایش یا مخفی کردن رمز" aria-pressed="false">
+          <span data-icon="eye"></span>
+        </button>
+      </div>
+
+      <button type="submit" id="login-btn" class="btn primary lg" style="width:100%;">ورود به ویرایشگر</button>
+      <div id="gate-error" class="gate-error" role="alert" aria-live="assertive"></div>
+
+      <div class="gate-footer-note">
+        <span data-icon="shield-check" data-icon-cls="icon-sm"></span>
+        <span>همگام‌سازی اختصاصی به ازای هر پروژه در GitHub Pages و Firebase Remote Config</span>
+      </div>
     </form>
   </section>
 
   <!-- Protected Editor Shell -->
   <div id="app-shell" class="hidden">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark">L</div>
-        <div>
-          <h1>بازی‌های بیشتر، دیالوگ و پیام تبلیغاتی</h1>
-          <p class="muted">هر بازی به‌صورت خودکار داخل خودش تبلیغ نمی‌شود • همگام‌سازی خودکار با GitHub Pages و Firebase Remote Config</p>
-        </div>
-      </div>
-      <nav class="nav-pills">
-        <a href="index.html" class="nav-pill">داشبورد اصلی</a>
-        <a href="more-games.html" class="nav-pill active">بازی‌های بیشتر و تبلیغات</a>
-        <button id="logout-btn" class="nav-pill danger" type="button">خروج</button>
-      </nav>
-    </header>
-
-    <main class="container">
-      <section class="card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
-        <div>
-          <strong>فایل زنده JSON + همگام‌سازی Firebase Remote Config:</strong>
-          <a href="more_games.json" target="_blank" style="direction:ltr;display:inline-block;color:#c4b5fd;font-weight:600;">https://lumex-studio-games.github.io/more_games.json</a>
-          <div id="status-msg" class="muted" style="margin-top:4px;">آمادهٔ ویرایش</div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="btn-copy-json" class="btn" type="button">کپی JSON برای Firebase</button>
-          <button id="btn-publish" class="btn primary" type="button">ذخیره و انتشار در سایت و Firebase</button>
-        </div>
-      </section>
-
-      <div class="grid-2">
-        <div style="display:grid;gap:18px;">
-          <!-- Dialog & List Customization -->
-          <section class="card">
-            <h2 style="margin:0 0 12px;font-size:1.08rem;">تنظیمات دیالوگ پیشنهادی و صفحهٔ لیست</h2>
-            <div class="form-grid">
-              <label class="switch-row"><input type="checkbox" id="global-enabled" /> کل بخش بازی‌های بیشتر فعال باشد</label>
-              <label class="switch-row"><input type="checkbox" id="dialog-enabled" /> دیالوگ لیست بازی‌ها خودکار باز شود</label>
-              <label class="field">عنوان دیالوگ (Dialog Title)
-                <input type="text" id="dialog-title" dir="ltr" placeholder="Try our other games" />
-              </label>
-              <label class="field">زیرعنوان دیالوگ (Subtitle)
-                <input type="text" id="dialog-subtitle" dir="ltr" placeholder="Hand-picked by Lumex Studio" />
-              </label>
-              <label class="field">متن دکمهٔ انتهای دیالوگ (CTA)
-                <input type="text" id="dialog-cta" dir="ltr" placeholder="See all games →" />
-              </label>
-              <label class="field">حداکثر تعداد بازی در دیالوگ (۱ تا ۶)
-                <input type="number" id="dialog-max" min="1" max="6" value="3" />
-              </label>
-              <label class="field">نمایش دیالوگ هر چند بار اجرای اپ؟
-                <input type="number" id="dialog-every" min="1" max="50" value="3" />
-              </label>
-              <label class="field">عنوان صفحهٔ کامل لیست (List Title)
-                <input type="text" id="list-title" dir="ltr" placeholder="More Games" />
-              </label>
-              <label class="field" style="grid-column:1 / -1;">زیرعنوان صفحهٔ لیست (List Subtitle)
-                <input type="text" id="list-subtitle" dir="ltr" placeholder="Hand-crafted puzzle & arcade games" />
-              </label>
+    <div class="app-layout">
+      <!-- Desktop Collapsible Sidebar -->
+      <aside class="sidebar" aria-label="منوی اصلی">
+        <div class="sidebar-brand">
+          <a href="index.html" class="brand-link">
+            <div class="brand-mark">L</div>
+            <div class="brand-meta">
+              <div class="brand-name">Lumex Studio</div>
+              <div class="brand-role">CAMPAIGN STUDIO</div>
             </div>
-          </section>
+          </a>
+          <button type="button" id="sidebar-collapse-btn" class="btn ghost icon-only sm" title="جمع/باز کردن منو" aria-label="جمع یا باز کردن منو">
+            <span data-icon="panel-left" data-icon-cls="icon-sm"></span>
+          </button>
+        </div>
 
-          <!-- In-App Promo Message -->
-          <section class="card">
-            <div class="section-head">
-              <h2>پیام تبلیغاتی داخلی (پاپ‌آپ کمپین)</h2>
-              <button id="btn-new-campaign" class="btn" type="button">+ کمپین جدید (ریست شمارنده)</button>
-            </div>
-            <div class="form-grid">
-              <label class="switch-row"><input type="checkbox" id="promo-enabled" /> نمایش این پیام فعال باشد</label>
-              <label class="field">شناسه کمپین (تغییر آن شمارنده کاربر را ریست می‌کند)
-                <input type="text" id="promo-id" dir="ltr" placeholder="promo_2026_12_screwdom" />
-              </label>
-              <label class="field">عنوان پیام
-                <input type="text" id="promo-title" dir="ltr" placeholder="Try Screw Toybox 3D!" />
-              </label>
-              <label class="field">متن دکمه (CTA)
-                <input type="text" id="promo-cta" dir="ltr" placeholder="Play Now" />
-              </label>
-              <label class="field" style="grid-column:1 / -1;">متن پیام
-                <textarea id="promo-body" dir="ltr" rows="2" placeholder="Unscrew colorful 3D toys bolt by bolt..."></textarea>
-              </label>
-              <label class="field">پکیج‌نام یا لینک گوگل‌پلی هدف (داخل خودش نمایش داده نمی‌شود)
-                <input type="text" id="promo-target" dir="ltr" placeholder="com.zenithpuzzle.screw.toybox.nuts.bolts" />
-              </label>
-              <label class="field">لینک تصویر/بنر (https://)
-                <input type="url" id="promo-image" dir="ltr" placeholder="https://..." />
-              </label>
-              <label class="field">هر چند بار باز شدن اپ نشان داده شود؟
-                <input type="number" id="promo-every" min="1" max="50" value="2" />
-              </label>
-              <label class="field">حداکثر تعداد کل نمایش به هر کاربر (0 = نامحدود)
-                <input type="number" id="promo-max" min="0" max="100" value="3" />
-              </label>
-            </div>
-          </section>
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <div class="nav-section-label">OVERVIEW</div>
+            <a href="index.html#overview" class="nav-item">
+              <span data-icon="layout-dashboard"></span>
+              <span class="nav-text">داشبورد کلی</span>
+            </a>
+            <a href="index.html#portfolio" class="nav-item">
+              <span data-icon="gamepad-2"></span>
+              <span class="nav-text">اپلیکیشن‌ها و بازی‌ها</span>
+            </a>
+          </div>
 
-          <!-- Games List with Priority & Placement -->
-          <section class="card">
-            <div class="section-head">
-              <div>
-                <h2 style="margin:0;">اولویت و محل نمایش بازی‌ها</h2>
-                <p class="muted" style="margin:2px 0 0;">ترتیب از بالا به پایین تعیین می‌کند کدام اپ اول نمایش داده شود؛ با تیک‌ها مشخص کنید هر اپ در دیالوگ، لیست یا هر دو باشد.</p>
+          <div class="nav-group">
+            <div class="nav-section-label">MANAGEMENT</div>
+            <a href="#section-games" class="nav-item active">
+              <span data-icon="layers"></span>
+              <span class="nav-text">بازی‌های بیشتر و Remote Config</span>
+            </a>
+            <a href="#section-promo" class="nav-item">
+              <span data-icon="megaphone"></span>
+              <span class="nav-text">کمپین‌های داخلی</span>
+            </a>
+            <a href="notifications.html" class="nav-item">
+              <span data-icon="bell"></span>
+              <span class="nav-text">ارسال نوتیفیکیشن</span>
+            </a>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-section-label">OPERATIONS</div>
+            <a href="index.html#operations" class="nav-item">
+              <span data-icon="terminal"></span>
+              <span class="nav-text">بیلد و GitHub Actions</span>
+            </a>
+            <a href="index.html#bugs" class="nav-item">
+              <span data-icon="bug"></span>
+              <span class="nav-text">گزارش خطای تسترها</span>
+            </a>
+            <a href="index.html#integrations" class="nav-item">
+              <span data-icon="plug"></span>
+              <span class="nav-text">جدول و سرویس‌ها</span>
+            </a>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-section-label">SYSTEM</div>
+            <button type="button" class="nav-item" data-open-appearance>
+              <span data-icon="palette"></span>
+              <span class="nav-text">ظاهر و پوسته‌ها</span>
+            </button>
+          </div>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-footer-card">
+            <span>پوسته فعال</span>
+            <span class="badge neutral ltr-inline" data-current-theme-label>Aurora Glass</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="main-column">
+        <header class="topbar">
+          <div class="topbar-start">
+            <button type="button" id="mobile-nav-toggle" class="btn ghost icon-only mobile-menu-btn" aria-label="باز کردن منو" aria-expanded="false">
+              <span data-icon="menu"></span>
+            </button>
+            <div class="page-heading">
+              <div class="breadcrumb">
+                <a href="index.html" style="color:inherit;text-decoration:none;">Lumex Studio</a>
+                <span data-icon="chevron-left" data-icon-cls="icon-sm"></span>
+                <span>Remote Config اختصاصی و کمپین‌ها</span>
               </div>
-              <button id="btn-add-game" class="btn primary" type="button">+ افزودن بازی</button>
+              <h1 class="page-title">More Games &amp; Campaign Manager</h1>
+              <p class="muted">تنظیم جداگانهٔ لیست، دیالوگ و زمان‌بندی نمایش برای هر اپلیکیشن • همگام‌سازی خودکار با Firebase</p>
             </div>
-            <div id="games-container"></div>
+          </div>
+
+          <div class="topbar-actions">
+            <a href="notifications.html" class="btn sm outline hide-mobile">
+              <span data-icon="bell" data-icon-cls="icon-sm"></span>
+              <span>نوتیفیکیشن</span>
+            </a>
+            <button type="button" class="btn sm outline hide-mobile" data-open-appearance title="انتخاب پوسته">
+              <span data-icon="palette" data-icon-cls="icon-sm"></span>
+              <span data-current-theme-label>Aurora Glass</span>
+            </button>
+            <a href="index.html" class="btn sm outline hide-mobile">
+              <span data-icon="layout-dashboard" data-icon-cls="icon-sm"></span>
+              <span>داشبورد</span>
+            </a>
+            <button id="logout-btn" class="btn sm danger" type="button">
+              <span data-icon="log-out" data-icon-cls="icon-sm"></span>
+              <span class="hide-mobile">خروج</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <!-- Per-App Remote Config Profile Selector -->
+          <section class="profile-bar" aria-label="انتخاب پروفایل اپلیکیشن">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:1;min-width:240px;">
+              <span class="icon-box"><span data-icon="gamepad-2"></span></span>
+              <label class="field" style="flex:1;min-width:220px;max-width:380px;">
+                <span class="field-label"><span>انتخاب اپلیکیشن برای تنظیم Remote Config</span></span>
+                <select id="app-profile-select" name="app-profile-select">
+                  <option value="">پروفایل پیش‌فرض سراسری (Global — همه اپ‌ها)</option>
+                  <option value="com.voidcraft.hole.puzzle">VoidCraft 3D: Hole Puzzle (Fancy Hole)</option>
+                  <option value="com.blackhole.swallow.puzzle">Cosmic Hole: Swallow 3D (Holeemall)</option>
+                  <option value="com.zenithpuzzle.screw.toybox.nuts.bolts">Screw Toybox 3D: Nut &amp; Bolt (Screwdom)</option>
+                  <option value="com.zenithpuzzle.glimmer.mosaic">Gem Sort: Jewel Color Puzzle</option>
+                  <option value="com.lumex.applock">AppLock — Privacy &amp; Security</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="custom-profile-controls" class="hidden" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <label class="switch-control" style="background:var(--surface-2);padding:6px 12px;border-radius:var(--radius-btn);border:1px solid var(--border-subtle);">
+                <input type="checkbox" id="use-custom-profile" name="use-custom-profile" />
+                <span class="switch-track"></span>
+                <span>پیکربندی اختصاصی برای این اپ</span>
+              </label>
+              <button type="button" id="btn-copy-from-global" class="btn sm outline">
+                <span data-icon="copy" data-icon-cls="icon-sm"></span>
+                <span>کپی از سراسری</span>
+              </button>
+            </div>
           </section>
 
-          <section class="card">
-            <h3 style="margin:0 0 10px;font-size:1rem;">خروجی JSON</h3>
-            <pre id="json-preview" class="json-box"></pre>
-          </section>
-        </div>
+          <!-- Prominent Publishing Toolbar -->
+          <section class="publish-bar" aria-label="نوار انتشار و همگام‌سازی">
+            <div class="publish-meta">
+              <div class="publish-url-row">
+                <span class="badge info" id="publish-scope-badge">JSON عمومی سراسری</span>
+                <a id="public-json-link" href="more_games.json" target="_blank" rel="noopener" class="publish-url-link">https://lumex-studio-games.github.io/more_games.json</a>
+                <button type="button" id="btn-copy-public-url" class="copy-btn" title="کپی لینک عمومی" aria-label="کپی لینک عمومی JSON">
+                  <span data-icon="copy" data-icon-cls="icon-sm"></span>
+                </button>
+              </div>
+              <div class="publish-status-row">
+                <span id="dirty-badge" class="badge neutral">بدون تغییر</span>
+                <span id="status-msg" class="muted">آمادهٔ ویرایش</span>
+              </div>
+            </div>
 
-        <aside class="phone-frame">
-          <div style="font-size:12px;color:#b9b2d6;margin-bottom:10px;text-align:center;">پیش‌نمایش زنده (هر اپ خودش را نمی‌بیند)</div>
-          <div id="preview-promo" class="promo-card" dir="ltr"></div>
-          <div id="preview-dialog" class="dialog-card" dir="ltr"></div>
-          <div id="preview-list-head" dir="ltr" style="margin-bottom:8px;"></div>
-          <div id="preview-games"></div>
-        </aside>
+            <div class="publish-actions">
+              <button id="btn-copy-json" class="btn outline" type="button">
+                <span data-icon="copy" data-icon-cls="icon-sm"></span>
+                <span>کپی JSON برای Firebase</span>
+              </button>
+              <button id="btn-publish" class="btn primary" type="button">
+                <span data-icon="upload-cloud" data-icon-cls="icon-sm"></span>
+                <span>ذخیره و انتشار در سایت و Firebase</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Mobile Tab Switcher -->
+          <div class="mobile-editor-tabs" role="tablist" aria-label="نمای ویرایشگر موبایل">
+            <button type="button" class="mobile-editor-tab active" data-mobile-view="editor" role="tab" aria-selected="true">
+              <span data-icon="layers" data-icon-cls="icon-sm"></span>
+              <span>ویرایش تنظیمات و بازی‌ها</span>
+            </button>
+            <button type="button" class="mobile-editor-tab" data-mobile-view="preview" role="tab" aria-selected="false">
+              <span data-icon="smartphone" data-icon-cls="icon-sm"></span>
+              <span>پیش‌نمایش گوشی</span>
+            </button>
+          </div>
+
+          <div id="editor-workspace" class="editor-workspace" data-mobile-tab="editor">
+            <!-- RIGHT SIDE: Main Editing Workspace -->
+            <div class="editor-main">
+              <!-- Dialog, List Layout & Scheduling Customization -->
+              <section id="section-dialog" class="card">
+                <div class="section-head">
+                  <div class="section-title-group">
+                    <h2>
+                      <span data-icon="layers"></span>
+                      <span>تنظیمات لیست، دیالوگ پیشنهادی و زمان‌بندی نمایش</span>
+                    </h2>
+                    <p class="muted">تعیین نحوه چیدمان لیست، نوع دیالوگ، ساعت مجاز، و شرط نمایش در اپلیکیشن</p>
+                  </div>
+                </div>
+
+                <div class="form-grid" style="margin-bottom:14px;">
+                  <div class="switch-card">
+                    <div>
+                      <div style="font-weight:700;font-size:0.86rem;">فعال‌سازی سراسری بخش بازی‌های بیشتر</div>
+                      <div class="field-hint">در صورت خاموش بودن، هیچ دیالوگ یا لیست بازی نمایش داده نمی‌شود</div>
+                    </div>
+                    <label class="switch-control">
+                      <input type="checkbox" id="global-enabled" name="global-enabled" />
+                      <span class="switch-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="switch-card">
+                    <div>
+                      <div style="font-weight:700;font-size:0.86rem;">باز شدن خودکار دیالوگ لیست بازی‌ها</div>
+                      <div class="field-hint">نمایش دیالوگ بر اساس زمان‌بندی و شرط حالت انتخاب‌شده</div>
+                    </div>
+                    <label class="switch-control">
+                      <input type="checkbox" id="dialog-enabled" name="dialog-enabled" />
+                      <span class="switch-track"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <label class="field">
+                    <span class="field-label"><span>عنوان دیالوگ (Dialog Title)</span><span class="char-count" data-count-for="dialog-title"></span></span>
+                    <input type="text" id="dialog-title" name="dialog-title" dir="ltr" placeholder="Try our other games" />
+                  </label>
+                  <label class="field">
+                    <span class="field-label"><span>زیرعنوان دیالوگ (Subtitle)</span><span class="char-count" data-count-for="dialog-subtitle"></span></span>
+                    <input type="text" id="dialog-subtitle" name="dialog-subtitle" dir="ltr" placeholder="Hand-picked by Lumex Studio" />
+                  </label>
+                  <label class="field">
+                    <span class="field-label"><span>متن دکمهٔ انتهای دیالوگ (CTA)</span><span class="char-count" data-count-for="dialog-cta"></span></span>
+                    <input type="text" id="dialog-cta" name="dialog-cta" dir="ltr" placeholder="See all games →" />
+                  </label>
+                  <label class="field">
+                    <span class="field-label"><span>حالت نمایش دیالوگ</span></span>
+                    <select id="dialog-mode" name="dialog-mode">
+                      <option value="multi_list">لیست چند بازی منتخب (Multi-Game Dialog)</option>
+                      <option value="single_featured">معرفی ویژه اولین بازی منتخب (Featured Spotlight)</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="field-label"><span>حداکثر تعداد بازی در دیالوگ (۱ تا ۶)</span></span>
+                    <input type="number" id="dialog-max" name="dialog-max" min="1" max="6" value="3" />
+                  </label>
+                  <label class="field">
+                    <span class="field-label"><span>چیدمان صفحهٔ کامل لیست (List Layout)</span></span>
+                    <select id="list-layout" name="list-layout">
+                      <option value="vertical_cards">کارت‌های عمودی استاندارد</option>
+                      <option value="compact_list">لیست فشرده (نمایش بیشتر در یک صفحه)</option>
+                      <option value="grid_2col">شبکه دوتایی (2-Column Grid)</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="field-label"><span>عنوان صفحهٔ کامل لیست (List Title)</span><span class="char-count" data-count-for="list-title"></span></span>
+                    <input type="text" id="list-title" name="list-title" dir="ltr" placeholder="More Games" />
+                  </label>
+                  <label class="field">
+                    <span class="field-label"><span>زیرعنوان صفحهٔ لیست (List Subtitle)</span><span class="char-count" data-count-for="list-subtitle"></span></span>
+                    <input type="text" id="list-subtitle" name="list-subtitle" dir="ltr" placeholder="Hand-crafted puzzle & arcade games" />
+                  </label>
+                </div>
+
+                <!-- Dialog Timing, Hours & Trigger State -->
+                <div class="schedule-box">
+                  <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.9rem;">
+                    <span data-icon="clock" data-icon-cls="icon-sm"></span>
+                    <span>زمان‌بندی و شرایط نمایش دیالوگ (چه ساعتی، کی و در چه حالتی؟)</span>
+                  </div>
+
+                  <div class="form-grid">
+                    <label class="field">
+                      <span class="field-label"><span>حالت تریگر نمایش دیالوگ (Trigger State)</span></span>
+                      <select id="dialog-trigger-mode" name="dialog-trigger-mode">
+                        <option value="on_menu_idle">در منوی اصلی / خانه (Menu Idle)</option>
+                        <option value="after_level_complete">پس از اتمام مرحله (After Level Win)</option>
+                        <option value="on_app_start">بلافاصله هنگام باز شدن اپ (App Start)</option>
+                      </select>
+                    </label>
+                    <label class="field">
+                      <span class="field-label"><span>نمایش دیالوگ هر چند بار اجرای اپ؟</span></span>
+                      <input type="number" id="dialog-every" name="dialog-every" min="1" max="50" value="3" />
+                    </label>
+                    <label class="field">
+                      <span class="field-label"><span>حداقل تعداد اجرا پیش از اولین نمایش</span></span>
+                      <input type="number" id="dialog-min-session" name="dialog-min-session" min="1" max="20" value="2" />
+                    </label>
+                    <label class="field">
+                      <span class="field-label"><span>حداقل فاصله زمانی بین دو نمایش (ساعت Cooldown)</span></span>
+                      <input type="number" id="dialog-cooldown-hours" name="dialog-cooldown-hours" min="0" max="720" value="12" />
+                    </label>
+                  </div>
+
+                  <div class="switch-card">
+                    <div>
+                      <div style="font-weight:700;font-size:0.84rem;">محدودیت ساعت نمایش (ساعت محلی دستگاه کاربر)</div>
+                      <div class="field-hint">دیالوگ فقط در بازه ساعتی مشخص‌شده نمایش داده می‌شود (حتی بازه شبانه مثل ۲۰ تا ۲)</div>
+                    </div>
+                    <label class="switch-control">
+                      <input type="checkbox" id="dialog-hours-enabled" name="dialog-hours-enabled" />
+                      <span class="switch-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="form-grid">
+                    <label class="field">
+                      <span class="field-label"><span>از ساعت (۰ تا ۲۳)</span></span>
+                      <input type="number" id="dialog-hour-start" name="dialog-hour-start" min="0" max="23" value="9" />
+                    </label>
+                    <label class="field">
+                      <span class="field-label"><span>تا ساعت (۰ تا ۲۳)</span></span>
+                      <input type="number" id="dialog-hour-end" name="dialog-hour-end" min="0" max="23" value="23" />
+                    </label>
+                    <label class="field">
+                      <span class="field-label"><span>شروع تاریخ کمپین دیالوگ (اختیاری)</span></span>
+                      <input type="text" id="dialog-date-start" name="dialog-date-start" dir="ltr" placeholder="2026-12-25" />
+                    </label>
+                    <label class="field">
+                      <span class="field-label"><span>پایان تاریخ کمپین دیالوگ (اختیاری)</span></span>
+                      <input type="text" id="dialog-date-end" name="dialog-date-end" dir="ltr" placeholder="2027-01-15" />
+                    </label>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Promotional Campaign Editor -->
+              <section id="section-promo" class="card">
+                <div class="section-head">
+                  <div class="section-title-group">
+                    <h2>
+                      <span data-icon="megaphone"></span>
+                      <span>پیام تبلیغاتی داخلی (پاپ‌آپ کمپین)</span>
+                    </h2>
+                    <p class="muted">پاپ‌آپ تمام‌صفحه با بنر، پیام اختصاصی، ساعت مجاز و محدودیت نمایش به ازای هر کاربر</p>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span id="promo-status-badge" class="badge neutral">غیرفعال</span>
+                    <button id="btn-new-campaign" class="btn sm secondary" type="button">
+                      <span data-icon="sparkles" data-icon-cls="icon-sm"></span>
+                      <span>کمپین جدید (ریست شمارنده)</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="form-grid" style="margin-bottom:14px;">
+                  <div class="switch-card">
+                    <div>
+                      <div style="font-weight:700;font-size:0.86rem;">نمایش این پیام تبلیغاتی فعال باشد</div>
+                      <div class="field-hint">در جلسهٔ هم‌زمان با دیالوگ لیست تداخل ایجاد نمی‌کند</div>
+                    </div>
+                    <label class="switch-control">
+                      <input type="checkbox" id="promo-enabled" name="promo-enabled" />
+                      <span class="switch-track"></span>
+                    </label>
+                  </div>
+
+                  <label class="field">
+                    <span class="field-label"><span>شناسه کمپین (Campaign ID)</span></span>
+                    <input type="text" id="promo-id" name="promo-id" dir="ltr" placeholder="promo_2026_12_screwdom" />
+                    <span class="field-hint">تغییر این شناسه شمارندهٔ نمایش کاربران را از نو آغاز می‌کند</span>
+                  </label>
+                </div>
+
+                <div class="campaign-banner-preview" style="margin-bottom:14px;">
+                  <img id="promo-banner-thumb" class="campaign-banner-thumb hidden" src="" alt="پیش‌نمایش بنر کمپین" />
+                  <div id="promo-banner-fallback" class="campaign-banner-thumb" style="display:flex;align-items:center;justify-content:center;color:var(--text-muted);">
+                    <span data-icon="megaphone"></span>
+                  </div>
+                  <div style="min-width:0;flex:1;">
+                    <div style="font-weight:700;font-size:0.86rem;">پیش‌نمایش تصویر بنر کمپین</div>
+                    <div class="field-hint">تصاویر عریض به‌صورت بنر بالای کارت و آیکون‌های مربعی به‌صورت مرکزی نمایش داده می‌شوند.</div>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <label class="field">
+                    <span class="field-label"><span>عنوان پیام (Title)</span><span class="char-count" data-count-for="promo-title"></span></span>
+                    <input type="text" id="promo-title" name="promo-title" dir="ltr" placeholder="Try Screw Toybox 3D!" />
+                  </label>
+                  <label class="field">
+                    <span class="field-label"><span>متن دکمه (CTA)</span><span class="char-count" data-count-for="promo-cta"></span></span>
+                    <input type="text" id="promo-cta" name="promo-cta" dir="ltr" placeholder="Play Now" />
+                  </label>
+                  <label class="field span-full">
+                    <span class="field-label"><span>متن پیام (Body)</span><span class="char-count" data-count-for="promo-body"></span></span>
+                    <textarea id="promo-body" name="promo-body" dir="ltr" rows="2" placeholder="Unscrew colorful 3D toys bolt by bolt..."></textarea>
+                  </label>
+                  <label class="field">
+                    <span class="field-label"><span>پکیج‌نام یا لینک گوگل‌پلی هدف</span></span>
+                    <input type="text" id="promo-target" name="promo-target" dir="ltr" placeholder="com.zenithpuzzle.screw.toybox.nuts.bolts" />
+                  </label>
+                  <label class="field">
+                    <span class="field-label"><span>لینک تصویر / بنر (https://)</span></span>
+                    <input type="url" id="promo-image" name="promo-image" dir="ltr" placeholder="https://lumex-studio-games.github.io/assets/icons/screwdom.png" />
+                  </label>
+                  <label class="field">
+                    <span class="field-label"><span>فرکانس نمایش (هر چند اجرا؟)</span></span>
+                    <input type="number" id="promo-every" name="promo-every" min="1" max="50" value="2" />
+                  </label>
+                  <label class="field">
+                    <span class="field-label"><span>حداکثر کل نمایش به هر کاربر (0 = نامحدود)</span></span>
+                    <input type="number" id="promo-max" name="promo-max" min="0" max="100" value="3" />
+                  </label>
+                  <label class="field">
+                    <span class="field-label"><span>حالت تریگر پاپ‌آپ (Trigger State)</span></span>
+                    <select id="promo-trigger-mode" name="promo-trigger-mode">
+                      <option value="on_menu_idle">در منوی اصلی / خانه</option>
+                      <option value="after_level_complete">پس از اتمام مرحله</option>
+                      <option value="on_app_start">بلافاصله هنگام باز شدن اپ</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="field-label"><span>فاصله زمانی Cooldown (ساعت)</span></span>
+                    <input type="number" id="promo-cooldown-hours" name="promo-cooldown-hours" min="0" max="720" value="6" />
+                  </label>
+                </div>
+
+                <div class="schedule-box">
+                  <div class="switch-card" style="background:var(--surface-1);">
+                    <div>
+                      <div style="font-weight:700;font-size:0.84rem;">محدودیت ساعت نمایش پاپ‌آپ (ساعت محلی کاربر)</div>
+                      <div class="field-hint">پاپ‌آپ تبلیغاتی فقط در این بازه ساعتی نمایش داده شود</div>
+                    </div>
+                    <label class="switch-control">
+                      <input type="checkbox" id="promo-hours-enabled" name="promo-hours-enabled" />
+                      <span class="switch-track"></span>
+                    </label>
+                  </div>
+                  <div class="form-grid">
+                    <label class="field">
+                      <span class="field-label"><span>از ساعت (۰ تا ۲۳)</span></span>
+                      <input type="number" id="promo-hour-start" name="promo-hour-start" min="0" max="23" value="10" />
+                    </label>
+                    <label class="field">
+                      <span class="field-label"><span>تا ساعت (۰ تا ۲۳)</span></span>
+                      <input type="number" id="promo-hour-end" name="promo-hour-end" min="0" max="23" value="23" />
+                    </label>
+                  </div>
+                </div>
+
+                <div id="promo-validation-msg" class="field-error" style="margin-top:10px;"></div>
+              </section>
+
+              <!-- Repeatable Games List with Priority & Placement -->
+              <section id="section-games" class="card">
+                <div class="section-head">
+                  <div class="section-title-group">
+                    <h2>
+                      <span data-icon="gamepad-2"></span>
+                      <span>اولویت و محل نمایش بازی‌ها</span>
+                    </h2>
+                    <p class="muted">ترتیب از بالا به پایین تعیین می‌کند کدام اپ اول نمایش داده شود؛ مشخص کنید هر اپ در دیالوگ، لیست یا هر دو باشد.</p>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button id="btn-toggle-all-games" class="btn sm outline" type="button">باز/بسته همه</button>
+                    <button id="btn-add-game" class="btn sm primary" type="button">
+                      <span data-icon="plus" data-icon-cls="icon-sm"></span>
+                      <span>افزودن بازی</span>
+                    </button>
+                  </div>
+                </div>
+                <div id="games-container" class="games-list-wrap"></div>
+              </section>
+
+              <!-- JSON Inspector -->
+              <section class="card">
+                <div class="section-head" style="margin-bottom:10px;">
+                  <div class="section-title-group">
+                    <h2>
+                      <span data-icon="code"></span>
+                      <span>خروجی و بازرسی JSON</span>
+                    </h2>
+                    <p class="muted">ساختار نهایی منطبق با <span class="ltr-inline">MoreGames.kt</span>، <span class="ltr-inline">Online.cs</span> و Firebase Remote Config</p>
+                  </div>
+                  <span id="json-meta-badge" class="badge neutral ltr-inline">0 bytes</span>
+                </div>
+                <pre id="json-preview" class="json-box"></pre>
+              </section>
+            </div>
+
+            <!-- LEFT SIDE: Sticky Realistic Smartphone Preview -->
+            <aside class="preview-column" aria-label="پیش‌نمایش زنده گوشی">
+              <div class="preview-controls-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <strong style="font-size:0.86rem;display:flex;align-items:center;gap:6px;">
+                    <span data-icon="smartphone" data-icon-cls="icon-sm"></span>
+                    <span>پیش‌نمایش زنده داخل بازی</span>
+                  </strong>
+                  <span class="badge info" id="preview-schedule-badge">همه ساعات</span>
+                </div>
+
+                <div class="preview-mode-tabs" role="tablist" aria-label="حالت پیش‌نمایش">
+                  <button type="button" class="preview-mode-btn active" data-preview-mode="all" role="tab" aria-selected="true">ترکیبی</button>
+                  <button type="button" class="preview-mode-btn" data-preview-mode="promo" role="tab" aria-selected="false">پاپ‌آپ</button>
+                  <button type="button" class="preview-mode-btn" data-preview-mode="dialog" role="tab" aria-selected="false">دیالوگ</button>
+                  <button type="button" class="preview-mode-btn" data-preview-mode="list" role="tab" aria-selected="false">لیست کامل</button>
+                </div>
+
+                <label class="field" style="gap:4px;">
+                  <span class="field-label" style="font-size:0.74rem;"><span>شبیه‌سازی داخل بازی (فقط پیش‌نمایش):</span></span>
+                  <select id="preview-own-pkg" name="preview-own-pkg" style="min-height:36px;font-size:0.78rem;" dir="ltr">
+                    <option value="">All games (no exclusion)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="phone-statusbar">
+                    <span>18:30</span>
+                    <div class="phone-island"></div>
+                    <span>5G • 94%</span>
+                  </div>
+                  <div class="phone-scroll-body">
+                    <div id="preview-promo" class="promo-card" dir="ltr"></div>
+                    <div id="preview-dialog" class="dialog-card" dir="ltr"></div>
+                    <div id="preview-list-wrap" dir="ltr">
+                      <div id="preview-list-head" style="margin-bottom:8px;"></div>
+                      <div id="preview-games"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </main>
       </div>
-    </main>
+    </div>
+
+    <!-- Mobile Slide-Over Drawer -->
+    <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop hidden"></div>
+    <nav id="mobile-drawer" class="mobile-drawer hidden" aria-label="منوی موبایل">
+      <div class="sidebar-brand">
+        <div class="brand-link">
+          <div class="brand-mark">L</div>
+          <div class="brand-meta">
+            <div class="brand-name">Lumex Studio</div>
+            <div class="brand-role">CAMPAIGN STUDIO</div>
+          </div>
+        </div>
+        <button type="button" id="mobile-drawer-close" class="btn ghost icon-only sm" aria-label="بستن منو">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-section-label">OVERVIEW</div>
+        <a href="index.html#overview" class="nav-item"><span data-icon="layout-dashboard"></span><span>داشبورد کلی</span></a>
+        <a href="index.html#portfolio" class="nav-item"><span data-icon="gamepad-2"></span><span>اپلیکیشن‌ها و بازی‌ها</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-section-label">MANAGEMENT</div>
+        <a href="#section-games" class="nav-item active"><span data-icon="layers"></span><span>بازی‌های بیشتر</span></a>
+        <a href="#section-promo" class="nav-item"><span data-icon="megaphone"></span><span>کمپین‌های داخلی</span></a>
+        <a href="notifications.html" class="nav-item"><span data-icon="bell"></span><span>ارسال نوتیفیکیشن</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-section-label">SYSTEM</div>
+        <button type="button" class="nav-item" data-open-appearance data-close-drawer>
+          <span data-icon="palette"></span><span>ظاهر و پوسته‌ها</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="ناوبری سریع موبایل">
+      <a href="index.html" class="mobile-nav-link">
+        <span data-icon="layout-dashboard" data-icon-cls="icon-sm"></span>
+        <span>داشبورد</span>
+      </a>
+      <a href="more-games.html" class="mobile-nav-link active">
+        <span data-icon="layers" data-icon-cls="icon-sm"></span>
+        <span>بازی‌ها</span>
+      </a>
+      <a href="notifications.html" class="mobile-nav-link">
+        <span data-icon="bell" data-icon-cls="icon-sm"></span>
+        <span>نوتیف</span>
+      </a>
+      <button type="button" class="mobile-nav-link" id="mobile-publish-proxy">
+        <span data-icon="upload-cloud" data-icon-cls="icon-sm"></span>
+        <span>انتشار</span>
+      </button>
+    </nav>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=20261224b"></script>
-  <script src="more-games.js?v=20261224b"></script>
+  <script src="config.js?v=20261227"></script>
+  <script src="ui-core.js?v=20261227"></script>
+  <script src="more-games.js?v=20261227"></script>
 </body>
 </html>

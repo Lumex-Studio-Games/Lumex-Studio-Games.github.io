@@ -1,0 +1,488 @@
+/* ==========================================================================
+   Lumex Studio Control Center — Four Distinct Visual Design Systems
+   01. Aurora Glass (default)
+   02. Swiss Minimal
+   03. Neon Control
+   04. Editorial Modern
+   ========================================================================== */
+
+/* ---------- 01. AURORA GLASS (Default) ---------- */
+:root,
+[data-theme="aurora-glass"] {
+  --color-scheme: dark;
+  color-scheme: dark;
+
+  --bg-canvas: #060914;
+  --bg-ambient:
+    radial-gradient(920px 540px at 86% -8%, rgba(56, 189, 248, 0.14), transparent 60%),
+    radial-gradient(760px 500px at 12% 10%, rgba(99, 102, 241, 0.16), transparent 56%),
+    radial-gradient(640px 440px at 50% 105%, rgba(16, 185, 129, 0.08), transparent 60%);
+  --bg-grid: none;
+
+  --surface-1: rgba(15, 22, 42, 0.76);
+  --surface-2: rgba(11, 17, 34, 0.84);
+  --surface-3: rgba(24, 34, 62, 0.72);
+  --surface-elevated: rgba(15, 23, 46, 0.94);
+  --surface-input: rgba(7, 11, 22, 0.78);
+  --surface-hover: rgba(30, 41, 74, 0.78);
+  --glass-blur: blur(16px);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --border-subtle: rgba(148, 163, 184, 0.15);
+  --border-strong: rgba(56, 189, 248, 0.36);
+  --border-focus: #38bdf8;
+  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  --accent-primary: #6366f1;
+  --accent-primary-hover: #818cf8;
+  --accent-secondary: #0ea5e9;
+  --accent-soft: rgba(99, 102, 241, 0.18);
+  --accent-contrast: #ffffff;
+  --primary-btn-bg: linear-gradient(135deg, #6366f1, #0ea5e9);
+  --primary-btn-border: rgba(125, 211, 252, 0.42);
+  --primary-btn-shadow: 0 8px 24px rgba(14, 165, 233, 0.24);
+
+  --status-success: #10b981;
+  --status-success-bg: rgba(16, 185, 129, 0.14);
+  --status-success-border: rgba(16, 185, 129, 0.34);
+  --status-success-text: #6ee7b7;
+
+  --status-info: #38bdf8;
+  --status-info-bg: rgba(56, 189, 248, 0.14);
+  --status-info-border: rgba(56, 189, 248, 0.34);
+  --status-info-text: #7dd3fc;
+
+  --status-warn: #f59e0b;
+  --status-warn-bg: rgba(245, 158, 11, 0.14);
+  --status-warn-border: rgba(245, 158, 11, 0.34);
+  --status-warn-text: #fcd34d;
+
+  --status-danger: #ef4444;
+  --status-danger-bg: rgba(239, 68, 68, 0.14);
+  --status-danger-border: rgba(239, 68, 68, 0.34);
+  --status-danger-text: #fca5a5;
+
+  --radius-card: 18px;
+  --radius-subcard: 14px;
+  --radius-btn: 12px;
+  --radius-input: 11px;
+  --radius-badge: 999px;
+  --radius-icon-box: 12px;
+
+  --shadow-card: 0 12px 36px rgba(2, 6, 23, 0.34);
+  --shadow-float: 0 24px 64px rgba(2, 6, 23, 0.56);
+
+  --font-sans: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --font-heading: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --heading-weight: 800;
+  --heading-tracking: -0.01em;
+
+  --icon-stroke: 1.75;
+  --icon-linecap: round;
+  --icon-linejoin: round;
+  --icon-duotone-opacity: 0.22;
+
+  --sidebar-bg: rgba(9, 14, 29, 0.82);
+  --topbar-bg: rgba(9, 14, 29, 0.78);
+  --nav-active-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(14, 165, 233, 0.16));
+  --nav-active-border: rgba(56, 189, 248, 0.38);
+  --nav-active-text: #ffffff;
+  --table-stripe: rgba(255, 255, 255, 0.018);
+  --code-bg: rgba(6, 10, 22, 0.88);
+}
+
+/* ---------- 02. SWISS MINIMAL ---------- */
+[data-theme="swiss-minimal"] {
+  --color-scheme: light;
+  color-scheme: light;
+
+  --bg-canvas: #f3f5f8;
+  --bg-ambient: none;
+  --bg-grid: none;
+
+  --surface-1: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #eef2f6;
+  --surface-elevated: #ffffff;
+  --surface-input: #ffffff;
+  --surface-hover: #f1f5f9;
+  --glass-blur: none;
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-focus: #2563eb;
+  --surface-highlight: none;
+
+  --accent-primary: #2563eb;
+  --accent-primary-hover: #1d4ed8;
+  --accent-secondary: #0f172a;
+  --accent-soft: #eff6ff;
+  --accent-contrast: #ffffff;
+  --primary-btn-bg: #0f172a;
+  --primary-btn-border: #0f172a;
+  --primary-btn-shadow: none;
+
+  --status-success: #059669;
+  --status-success-bg: #ecfdf5;
+  --status-success-border: #a7f3d0;
+  --status-success-text: #065f46;
+
+  --status-info: #2563eb;
+  --status-info-bg: #eff6ff;
+  --status-info-border: #bfdbfe;
+  --status-info-text: #1e40af;
+
+  --status-warn: #d97706;
+  --status-warn-bg: #fffbeb;
+  --status-warn-border: #fde68a;
+  --status-warn-text: #92400e;
+
+  --status-danger: #dc2626;
+  --status-danger-bg: #fef2f2;
+  --status-danger-border: #fecaca;
+  --status-danger-text: #991b1b;
+
+  --radius-card: 8px;
+  --radius-subcard: 6px;
+  --radius-btn: 6px;
+  --radius-input: 6px;
+  --radius-badge: 5px;
+  --radius-icon-box: 6px;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-float: 0 12px 32px rgba(15, 23, 42, 0.12);
+
+  --heading-weight: 700;
+  --heading-tracking: -0.015em;
+
+  --icon-stroke: 1.5;
+  --icon-linecap: round;
+  --icon-linejoin: round;
+  --icon-duotone-opacity: 0;
+
+  --sidebar-bg: #ffffff;
+  --topbar-bg: #ffffff;
+  --nav-active-bg: #eff6ff;
+  --nav-active-border: #bfdbfe;
+  --nav-active-text: #1d4ed8;
+  --table-stripe: #f8fafc;
+  --code-bg: #f1f5f9;
+}
+
+/* ---------- 03. NEON CONTROL ---------- */
+[data-theme="neon-control"] {
+  --color-scheme: dark;
+  color-scheme: dark;
+
+  --bg-canvas: #080a0e;
+  --bg-ambient:
+    radial-gradient(650px 380px at 90% 0%, rgba(6, 182, 212, 0.10), transparent 60%),
+    radial-gradient(540px 340px at 5% 100%, rgba(16, 185, 129, 0.07), transparent 60%);
+  --bg-grid:
+    linear-gradient(rgba(30, 41, 59, 0.24) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 41, 59, 0.24) 1px, transparent 1px);
+
+  --surface-1: #0e1218;
+  --surface-2: #121720;
+  --surface-3: #171e29;
+  --surface-elevated: #141a24;
+  --surface-input: #090c11;
+  --surface-hover: #19212e;
+  --glass-blur: none;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8494a7;
+
+  --border-subtle: #1e293b;
+  --border-strong: rgba(6, 182, 212, 0.45);
+  --border-focus: #22d3ee;
+  --surface-highlight: inset 0 1px 0 rgba(34, 211, 238, 0.08);
+
+  --accent-primary: #06b6d4;
+  --accent-primary-hover: #22d3ee;
+  --accent-secondary: #10b981;
+  --accent-soft: rgba(6, 182, 212, 0.14);
+  --accent-contrast: #03151b;
+  --primary-btn-bg: #06b6d4;
+  --primary-btn-border: #22d3ee;
+  --primary-btn-shadow: 0 0 18px rgba(6, 182, 212, 0.24);
+
+  --status-success: #10b981;
+  --status-success-bg: rgba(16, 185, 129, 0.12);
+  --status-success-border: rgba(16, 185, 129, 0.42);
+  --status-success-text: #34d399;
+
+  --status-info: #06b6d4;
+  --status-info-bg: rgba(6, 182, 212, 0.12);
+  --status-info-border: rgba(6, 182, 212, 0.42);
+  --status-info-text: #22d3ee;
+
+  --status-warn: #f59e0b;
+  --status-warn-bg: rgba(245, 158, 11, 0.12);
+  --status-warn-border: rgba(245, 158, 11, 0.42);
+  --status-warn-text: #fbbf24;
+
+  --status-danger: #f43f5e;
+  --status-danger-bg: rgba(244, 63, 94, 0.12);
+  --status-danger-border: rgba(244, 63, 94, 0.42);
+  --status-danger-text: #fb7185;
+
+  --radius-card: 4px;
+  --radius-subcard: 4px;
+  --radius-btn: 4px;
+  --radius-input: 4px;
+  --radius-badge: 3px;
+  --radius-icon-box: 4px;
+
+  --shadow-card: 0 0 0 1px rgba(6, 182, 212, 0.06), 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-float: 0 0 0 1px rgba(34, 211, 238, 0.25), 0 20px 50px rgba(0, 0, 0, 0.72);
+
+  --heading-weight: 700;
+  --heading-tracking: 0;
+
+  --icon-stroke: 1.75;
+  --icon-linecap: square;
+  --icon-linejoin: miter;
+  --icon-duotone-opacity: 0.14;
+
+  --sidebar-bg: #0b0e14;
+  --topbar-bg: #0b0e14;
+  --nav-active-bg: rgba(6, 182, 212, 0.12);
+  --nav-active-border: rgba(34, 211, 238, 0.48);
+  --nav-active-text: #22d3ee;
+  --table-stripe: rgba(6, 182, 212, 0.025);
+  --code-bg: #07090d;
+}
+
+/* ---------- 04. EDITORIAL MODERN ---------- */
+[data-theme="editorial-modern"] {
+  --color-scheme: light;
+  color-scheme: light;
+
+  --bg-canvas: #f8f5ef;
+  --bg-ambient: none;
+  --bg-grid: none;
+
+  --surface-1: #ffffff;
+  --surface-2: #f3eee5;
+  --surface-3: #ebe4d8;
+  --surface-elevated: #ffffff;
+  --surface-input: #fcfaf6;
+  --surface-hover: #f5efe6;
+  --glass-blur: none;
+
+  --text-primary: #18181b;
+  --text-secondary: #3f3f46;
+  --text-muted: #6b675f;
+
+  --border-subtle: #ded7ca;
+  --border-strong: #18181b;
+  --border-focus: #d94e28;
+  --surface-highlight: none;
+
+  --accent-primary: #d94e28;
+  --accent-primary-hover: #c2411d;
+  --accent-secondary: #15803d;
+  --accent-soft: #fdebe5;
+  --accent-contrast: #faf7f2;
+  --primary-btn-bg: #18181b;
+  --primary-btn-border: #18181b;
+  --primary-btn-shadow: none;
+
+  --status-success: #15803d;
+  --status-success-bg: #e7f6ec;
+  --status-success-border: #86efac;
+  --status-success-text: #14532d;
+
+  --status-info: #1d4ed8;
+  --status-info-bg: #e8effe;
+  --status-info-border: #93c5fd;
+  --status-info-text: #1e3a8a;
+
+  --status-warn: #b45309;
+  --status-warn-bg: #fef3c7;
+  --status-warn-border: #fcd34d;
+  --status-warn-text: #78350f;
+
+  --status-danger: #b91c1c;
+  --status-danger-bg: #fee2e2;
+  --status-danger-border: #fca5a5;
+  --status-danger-text: #7f1d1d;
+
+  --radius-card: 3px;
+  --radius-subcard: 3px;
+  --radius-btn: 999px;
+  --radius-input: 3px;
+  --radius-badge: 999px;
+  --radius-icon-box: 50%;
+
+  --shadow-card: 3px 3px 0 rgba(24, 24, 27, 0.06);
+  --shadow-float: 6px 6px 0 rgba(24, 24, 27, 0.14);
+
+  --heading-weight: 900;
+  --heading-tracking: -0.02em;
+
+  --icon-stroke: 2.1;
+  --icon-linecap: round;
+  --icon-linejoin: round;
+  --icon-duotone-opacity: 0;
+
+  --sidebar-bg: #f3eee5;
+  --topbar-bg: #faf7f2;
+  --nav-active-bg: #18181b;
+  --nav-active-border: #18181b;
+  --nav-active-text: #faf7f2;
+  --table-stripe: #faf7f2;
+  --code-bg: #f3eee5;
+}
+
+/* ---------- Theme-Specific Structural & Component Personalities ---------- */
+
+/* Aurora Glass: Subtle glass sheen on main shell chrome & elevated surfaces */
+[data-theme="aurora-glass"] .sidebar,
+[data-theme="aurora-glass"] .topbar,
+[data-theme="aurora-glass"] .mobile-bottom-nav,
+[data-theme="aurora-glass"] .gate-card,
+[data-theme="aurora-glass"] .modal-dialog,
+[data-theme="aurora-glass"] .toast {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+[data-theme="aurora-glass"] .card {
+  box-shadow: var(--shadow-card), var(--surface-highlight);
+}
+[data-theme="aurora-glass"] .btn.primary {
+  background: var(--primary-btn-bg);
+  border-color: var(--primary-btn-border);
+  box-shadow: var(--primary-btn-shadow);
+}
+[data-theme="aurora-glass"] .btn.primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(99, 102, 241, 0.34);
+}
+
+/* Swiss Minimal: Crisp enterprise borders, sharp active rail indicator, zero blur */
+[data-theme="swiss-minimal"] .card {
+  border-color: var(--border-subtle);
+}
+[data-theme="swiss-minimal"] .nav-item.active {
+  border-inline-start: 3px solid var(--accent-primary);
+  font-weight: 700;
+}
+[data-theme="swiss-minimal"] .kpi-card {
+  border-top: 2px solid var(--kpi-accent, var(--accent-primary));
+}
+[data-theme="swiss-minimal"] .btn.primary {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+[data-theme="swiss-minimal"] .btn.primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+[data-theme="swiss-minimal"] .btn.success-action {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}
+[data-theme="swiss-minimal"] .table-wrap th {
+  background: #f8fafc;
+  color: #475569;
+  text-transform: none;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+/* Neon Control: Technical grid canvas, industrial corners, monospace labels */
+[data-theme="neon-control"] body {
+  background-image: var(--bg-ambient), var(--bg-grid);
+  background-size: auto, 28px 28px;
+}
+[data-theme="neon-control"] .card {
+  border-top: 2px solid rgba(6, 182, 212, 0.35);
+}
+[data-theme="neon-control"] .kpi-card {
+  border-top: 2px solid var(--kpi-accent, var(--accent-primary));
+}
+[data-theme="neon-control"] .nav-section-label,
+[data-theme="neon-control"] .kpi-label,
+[data-theme="neon-control"] .breadcrumb {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+[data-theme="neon-control"] .nav-item.active::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: #22d3ee;
+  box-shadow: 0 0 8px #22d3ee;
+  flex-shrink: 0;
+}
+[data-theme="neon-control"] .btn.primary {
+  background: #06b6d4;
+  border-color: #22d3ee;
+  color: #04151a;
+  font-weight: 800;
+}
+[data-theme="neon-control"] .btn.primary:hover:not(:disabled) {
+  background: #22d3ee;
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.36);
+}
+[data-theme="neon-control"] .app-card:hover {
+  border-color: rgba(34, 211, 238, 0.55);
+}
+
+/* Editorial Modern: Bold editorial hierarchy, architectural borders, capsule pills */
+[data-theme="editorial-modern"] .page-title,
+[data-theme="editorial-modern"] .section-head h2 {
+  font-size: 1.32rem;
+  letter-spacing: -0.02em;
+}
+[data-theme="editorial-modern"] .card {
+  border: 1.5px solid #d5ccbd;
+}
+[data-theme="editorial-modern"] .kpi-grid {
+  grid-template-columns: 1.25fr 1fr 1fr 1fr;
+}
+@media (max-width: 1199px) {
+  [data-theme="editorial-modern"] .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 639px) {
+  [data-theme="editorial-modern"] .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+[data-theme="editorial-modern"] .kpi-card {
+  border-inline-start: 4px solid var(--kpi-accent, var(--accent-primary));
+}
+[data-theme="editorial-modern"] .btn.primary {
+  background: #18181b;
+  border-color: #18181b;
+  color: #faf7f2;
+  padding-inline: 20px;
+}
+[data-theme="editorial-modern"] .btn.primary:hover:not(:disabled) {
+  background: #d94e28;
+  border-color: #d94e28;
+  color: #ffffff;
+}
+[data-theme="editorial-modern"] .sidebar {
+  border-inline-end: 1.5px solid #d5ccbd;
+}
+[data-theme="editorial-modern"] .topbar {
+  border-bottom: 1.5px solid #d5ccbd;
+}
+[data-theme="editorial-modern"] .icon-box {
+  border: 1.5px solid currentColor;
+}

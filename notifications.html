@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notification Studio — Lumex Studio</title>
+  <link rel="icon" href="assets/icons/fancy-hole.png" type="image/png" />
+  <script src="theme-init.js?v=20261227"></script>
+  <link rel="stylesheet" href="themes.css?v=20261227" />
+  <link rel="stylesheet" href="styles.css?v=20261227" />
+  <link rel="stylesheet" href="editor.css?v=20261227" />
+  <style>
+    .policy-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: var(--radius-card);
+      background: var(--status-warn-bg);
+      border: 1px solid var(--status-warn-border);
+      color: var(--text-primary);
+    }
+    .policy-banner h2 {
+      font-size: 0.96rem;
+      color: var(--status-warn-text);
+      margin-bottom: 4px;
+    }
+    .template-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .android-shade-card {
+      background: #1c1f26;
+      color: #f8fafc;
+      border-radius: 20px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+      direction: ltr;
+      text-align: left;
+    }
+    .android-shade-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+    .android-shade-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      object-fit: cover;
+    }
+    .android-shade-body {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .android-shade-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dedicated Full-Screen Password Gate -->
+  <section id="auth-gate" class="gate-wrap" aria-label="احراز هویت ارسال نوتیفیکیشن">
+    <div class="gate-top-tools">
+      <button type="button" class="btn sm outline" data-open-appearance aria-label="تغییر ظاهر پنل">
+        <span data-icon="palette" data-icon-cls="icon-sm"></span>
+        <span data-current-theme-label>Aurora Glass</span>
+      </button>
+    </div>
+
+    <form id="login-form" class="gate-card" novalidate>
+      <div class="gate-emblem" aria-hidden="true">
+        <span data-icon="bell" data-icon-cls="icon-xl"></span>
+      </div>
+      <div class="gate-badge">
+        <span data-icon="lock" data-icon-cls="icon-sm"></span>
+        <span class="ltr-inline">NOTIFICATION STUDIO</span>
+      </div>
+      <h1>Notification Studio</h1>
+      <p class="gate-desc">طراحی و ارسال نوتیفیکیشن‌های غیرتبلیغاتی و استاندارد برای کاربران هر اپلیکیشن.</p>
+
+      <div class="pass-field">
+        <label for="gate-pass" class="sr-only">رمز عبور پنل</label>
+        <input type="password" id="gate-pass" name="gate-pass" autocomplete="current-password" placeholder="رمز عبور پنل..." required />
+        <button type="button" id="toggle-pass" class="eye-btn" title="نمایش یا مخفی کردن رمز" aria-label="نمایش یا مخفی کردن رمز" aria-pressed="false">
+          <span data-icon="eye"></span>
+        </button>
+      </div>
+
+      <button type="submit" id="login-btn" class="btn primary lg" style="width:100%;">ورود به بخش نوتیفیکیشن</button>
+      <div id="gate-error" class="gate-error" role="alert" aria-live="assertive"></div>
+    </form>
+  </section>
+
+  <!-- Protected Shell -->
+  <div id="app-shell" class="hidden">
+    <div class="app-layout">
+      <aside class="sidebar" aria-label="منوی اصلی">
+        <div class="sidebar-brand">
+          <a href="index.html" class="brand-link">
+            <div class="brand-mark">L</div>
+            <div class="brand-meta">
+              <div class="brand-name">Lumex Studio</div>
+              <div class="brand-role">NOTIFICATION STUDIO</div>
+            </div>
+          </a>
+          <button type="button" id="sidebar-collapse-btn" class="btn ghost icon-only sm" title="جمع/باز کردن منو" aria-label="جمع یا باز کردن منو">
+            <span data-icon="panel-left" data-icon-cls="icon-sm"></span>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <div class="nav-section-label">OVERVIEW</div>
+            <a href="index.html#overview" class="nav-item">
+              <span data-icon="layout-dashboard"></span>
+              <span class="nav-text">داشبورد کلی</span>
+            </a>
+            <a href="index.html#portfolio" class="nav-item">
+              <span data-icon="gamepad-2"></span>
+              <span class="nav-text">اپلیکیشن‌ها و بازی‌ها</span>
+            </a>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-section-label">MANAGEMENT</div>
+            <a href="more-games.html" class="nav-item">
+              <span data-icon="layers"></span>
+              <span class="nav-text">بازی‌های بیشتر و Remote Config</span>
+            </a>
+            <a href="more-games.html#section-promo" class="nav-item">
+              <span data-icon="megaphone"></span>
+              <span class="nav-text">کمپین‌های داخلی</span>
+            </a>
+            <a href="notifications.html" class="nav-item active">
+              <span data-icon="bell"></span>
+              <span class="nav-text">ارسال نوتیفیکیشن</span>
+            </a>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-section-label">OPERATIONS</div>
+            <a href="index.html#operations" class="nav-item">
+              <span data-icon="terminal"></span>
+              <span class="nav-text">بیلد و GitHub Actions</span>
+            </a>
+            <a href="index.html#bugs" class="nav-item">
+              <span data-icon="bug"></span>
+              <span class="nav-text">گزارش خطای تسترها</span>
+            </a>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-section-label">SYSTEM</div>
+            <button type="button" class="nav-item" data-open-appearance>
+              <span data-icon="palette"></span>
+              <span class="nav-text">ظاهر و پوسته‌ها</span>
+            </button>
+          </div>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-footer-card">
+            <span>پوسته فعال</span>
+            <span class="badge neutral ltr-inline" data-current-theme-label>Aurora Glass</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div class="topbar-start">
+            <button type="button" id="mobile-nav-toggle" class="btn ghost icon-only mobile-menu-btn" aria-label="باز کردن منو" aria-expanded="false">
+              <span data-icon="menu"></span>
+            </button>
+            <div class="page-heading">
+              <div class="breadcrumb">
+                <a href="index.html" style="color:inherit;text-decoration:none;">Lumex Studio</a>
+                <span data-icon="chevron-left" data-icon-cls="icon-sm"></span>
+                <span>ارسال نوتیفیکیشن</span>
+              </div>
+              <h1 class="page-title">Notification Studio</h1>
+              <p class="muted">ارسال نوتیفیکیشن‌های غیرتبلیغاتی و کاربردی برای تعامل واقعی کاربران هر اپلیکیشن</p>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <button type="button" class="btn sm outline hide-mobile" data-open-appearance>
+              <span data-icon="palette" data-icon-cls="icon-sm"></span>
+              <span data-current-theme-label>Aurora Glass</span>
+            </button>
+            <a href="index.html" class="btn sm outline hide-mobile">
+              <span data-icon="layout-dashboard" data-icon-cls="icon-sm"></span>
+              <span>داشبورد</span>
+            </a>
+            <button id="logout-btn" class="btn sm danger" type="button">
+              <span data-icon="log-out" data-icon-cls="icon-sm"></span>
+              <span class="hide-mobile">خروج</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <!-- Explicit Google Play Policy Notice -->
+          <section class="policy-banner" role="note" aria-label="هشدار قوانین گوگل‌پلی">
+            <span class="icon-box" style="color:var(--status-warn);background:transparent;border:1px solid var(--status-warn-border);">
+              <span data-icon="shield-alert"></span>
+            </span>
+            <div>
+              <h2>هشدار مهم قوانین Google Play (نوتیفیکیشن‌ها نباید تبلیغاتی باشند)</h2>
+              <p class="muted" style="color:var(--text-primary);line-height:1.75;">
+                طبق قوانین <strong>Google Play Notifications &amp; Ads Policy</strong>، ارسال نوتیفیکیشن تبلیغاتی صرف، تبلیغ سایر اپ‌ها بدون تعامل کاربر، یا پیام‌های فریبنده ممنوع است و می‌تواند منجر به رد آپدیت یا تعلیق اپ شود.
+                از این بخش <strong>فقط</strong> برای پیام‌های ارزشمند درون همان اپ (پاداش روزانه، مراحل/چالش‌های جدید، یادآور بازگشت یا بروزرسانی مهم) استفاده کنید.
+              </p>
+            </div>
+          </section>
+
+          <div class="editor-workspace">
+            <div class="editor-main">
+              <!-- Templates -->
+              <section class="card">
+                <div class="section-head" style="margin-bottom:10px;">
+                  <div class="section-title-group">
+                    <h2>
+                      <span data-icon="sparkles"></span>
+                      <span>الگوهای آماده و استاندارد (غیرتبلیغاتی)</span>
+                    </h2>
+                    <p class="muted">انتخاب سریع قالب‌های مجاز و کاربرپسند با قابلیت ویرایش کامل</p>
+                  </div>
+                </div>
+                <div class="template-chips" id="notif-templates">
+                  <button type="button" class="btn sm outline" data-tpl="daily">پاداش روزانه آماده است</button>
+                  <button type="button" class="btn sm outline" data-tpl="levels">مراحل جدید منتشر شد</button>
+                  <button type="button" class="btn sm outline" data-tpl="event">رویداد و چالش آخر هفته</button>
+                  <button type="button" class="btn sm outline" data-tpl="update">بروزرسانی و بهبود عملکرد</button>
+                  <button type="button" class="btn sm outline" data-tpl="security">یادآور امنیتی (AppLock)</button>
+                </div>
+              </section>
+
+              <!-- Composer Form -->
+              <section class="card">
+                <div class="section-head">
+                  <div class="section-title-group">
+                    <h2>
+                      <span data-icon="bell"></span>
+                      <span>تنظیم و ارسال نوتیفیکیشن</span>
+                    </h2>
+                    <p class="muted">ارسال فوری از طریق Firebase Cloud Messaging یا زمان‌بندی محلی via Remote Config</p>
+                  </div>
+                  <span id="notif-policy-badge" class="badge prod">مطابق با قوانین</span>
+                </div>
+
+                <form id="notif-form" style="display:flex;flex-direction:column;gap:14px;">
+                  <div class="form-grid">
+                    <label class="field">
+                      <span class="field-label"><span>اپلیکیشن مقصد</span></span>
+                      <select id="notif-app" name="notif-app"></select>
+                    </label>
+                    <label class="field">
+                      <span class="field-label"><span>روش ارسال (Delivery Mode)</span></span>
+                      <select id="notif-mode" name="notif-mode">
+                        <option value="fcm_push">ارسال فوری Push (FCM Topic: all_users)</option>
+                        <option value="remote_schedule">زمان‌بندی محلی در Remote Config (طبق ساعت کاربر)</option>
+                      </select>
+                    </label>
+                    <label class="field">
+                      <span class="field-label"><span>عنوان نوتیفیکیشن</span><span class="char-count" data-ncount="notif-title"></span></span>
+                      <input type="text" id="notif-title" name="notif-title" dir="ltr" maxlength="65" placeholder="Your Daily Reward is Ready!" required />
+                    </label>
+                    <label class="field">
+                      <span class="field-label"><span>مخاطب / Topic یا دسته‌بندی</span></span>
+                      <input type="text" id="notif-topic" name="notif-topic" dir="ltr" value="all_users" placeholder="all_users" />
+                    </label>
+                    <label class="field span-full">
+                      <span class="field-label"><span>متن نوتیفیکیشن</span><span class="char-count" data-ncount="notif-body"></span></span>
+                      <textarea id="notif-body" name="notif-body" dir="ltr" rows="3" maxlength="220" placeholder="Claim today's bonus coins and continue your puzzle streak!" required></textarea>
+                    </label>
+                    <label class="field">
+                      <span class="field-label"><span>ساعت ترجیحی نمایش (۰ تا ۲۳ - برای حالت زمان‌بندی)</span></span>
+                      <input type="number" id="notif-hour" name="notif-hour" min="0" max="23" value="19" />
+                    </label>
+                    <label class="field">
+                      <span class="field-label"><span>لینک تصویر اختیاری (https://)</span></span>
+                      <input type="url" id="notif-image" name="notif-image" dir="ltr" placeholder="https://lumex-studio-games.github.io/assets/icons/screwdom.png" />
+                    </label>
+                  </div>
+
+                  <div id="notif-policy-warning" class="field-error"></div>
+
+                  <div class="switch-card">
+                    <div>
+                      <div style="font-weight:700;font-size:0.86rem;">تأییدیه قوانین Google Play</div>
+                      <div class="field-hint">تأیید می‌کنم این نوتیفیکیشن تبلیغاتی یا اسپم نیست و محتوای واقعی مرتبط با همین اپلیکیشن است.</div>
+                    </div>
+                    <label class="switch-control">
+                      <input type="checkbox" id="notif-policy-confirm" name="notif-policy-confirm" />
+                      <span class="switch-track"></span>
+                    </label>
+                  </div>
+
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                    <span id="notif-status-msg" class="muted">آماده ارسال</span>
+                    <button type="submit" id="btn-send-notif" class="btn primary">
+                      <span data-icon="send" data-icon-cls="icon-sm"></span>
+                      <span>ارسال نوتیفیکیشن</span>
+                    </button>
+                  </div>
+                </form>
+              </section>
+            </div>
+
+            <!-- Live Android Notification Shade Preview -->
+            <aside class="preview-column" aria-label="پیش‌نمایش نوتیفیکیشن در اندروید">
+              <div class="preview-controls-card">
+                <strong style="font-size:0.86rem;display:flex;align-items:center;gap:6px;">
+                  <span data-icon="smartphone" data-icon-cls="icon-sm"></span>
+                  <span>پیش‌نمایش در نوار اعلان اندروید</span>
+                </strong>
+                <div class="android-shade-card">
+                  <div class="android-shade-head">
+                    <img id="prev-notif-small-icon" class="android-shade-icon" src="assets/icons/fancy-hole.png" alt="" />
+                    <span id="prev-notif-app-name" style="font-weight:700;color:#e2e8f0;">VoidCraft 3D: Hole Puzzle</span>
+                    <span>• now</span>
+                  </div>
+                  <div class="android-shade-body">
+                    <div style="min-width:0;flex:1;">
+                      <div id="prev-notif-title" style="font-weight:800;font-size:13.5px;color:#fff;margin-bottom:3px;">Your Daily Reward is Ready!</div>
+                      <div id="prev-notif-body" style="font-size:12px;color:#cbd5e1;line-height:1.45;">Claim today's bonus coins and continue your puzzle streak!</div>
+                    </div>
+                    <img id="prev-notif-thumb" class="android-shade-thumb hidden" src="" alt="" />
+                  </div>
+                </div>
+                <div class="field-hint">این پیش‌نمایش نحوه نمایش پیام در پنل اعلان گوشی کاربر را شبیه‌سازی می‌کند.</div>
+              </div>
+            </aside>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer & Bottom Nav -->
+    <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop hidden"></div>
+    <nav id="mobile-drawer" class="mobile-drawer hidden" aria-label="منوی موبایل">
+      <div class="sidebar-brand">
+        <div class="brand-link">
+          <div class="brand-mark">L</div>
+          <div class="brand-meta">
+            <div class="brand-name">Lumex Studio</div>
+            <div class="brand-role">NOTIFICATION STUDIO</div>
+          </div>
+        </div>
+        <button type="button" id="mobile-drawer-close" class="btn ghost icon-only sm" aria-label="بستن منو">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-section-label">OVERVIEW</div>
+        <a href="index.html" class="nav-item"><span data-icon="layout-dashboard"></span><span>داشبورد کلی</span></a>
+        <a href="more-games.html" class="nav-item"><span data-icon="layers"></span><span>بازی‌های بیشتر</span></a>
+        <a href="notifications.html" class="nav-item active"><span data-icon="bell"></span><span>ارسال نوتیفیکیشن</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-section-label">SYSTEM</div>
+        <button type="button" class="nav-item" data-open-appearance data-close-drawer>
+          <span data-icon="palette"></span><span>ظاهر و پوسته‌ها</span>
+        </button>
+      </div>
+    </nav>
+
+    <nav class="mobile-bottom-nav" aria-label="ناوبری سریع موبایل">
+      <a href="index.html" class="mobile-nav-link"><span data-icon="layout-dashboard" data-icon-cls="icon-sm"></span><span>داشبورد</span></a>
+      <a href="more-games.html" class="mobile-nav-link"><span data-icon="layers" data-icon-cls="icon-sm"></span><span>بازی‌ها</span></a>
+      <a href="notifications.html" class="mobile-nav-link active"><span data-icon="bell" data-icon-cls="icon-sm"></span><span>نوتیف</span></a>
+      <button type="button" class="mobile-nav-link" data-open-appearance><span data-icon="palette" data-icon-cls="icon-sm"></span><span>ظاهر</span></button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="config.js?v=20261227"></script>
+  <script src="ui-core.js?v=20261227"></script>
+  <script src="notifications.js?v=20261227"></script>
+</body>
+</html>
